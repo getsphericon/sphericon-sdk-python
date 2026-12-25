@@ -3,7 +3,7 @@
 An asynchronous Python client of Sphericon's external API (`/api`), generated from its OpenAPI
 document with Kiota. It needs Python 3.10 or later.
 
-Generated from Sphericon v0.20.2.
+Generated from Sphericon v0.21.0.
 
 ## Install
 
