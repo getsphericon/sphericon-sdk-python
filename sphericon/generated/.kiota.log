@@ -1,0 +1,35 @@
+Warning: KiotaBuilder OpenAPI warning: #/ - Multiple servers entries were found in the OpenAPI description. Only the first one will be used. The root URL can be set manually with the request adapter.
+Warning: KiotaBuilder OpenAPI warning: #/components/schemas/EmailAddress - The format email is not supported by Kiota and the string type will be used.
+Warning: KiotaBuilder Discriminator AttentionBroadcastObject is not inherited from AttentionObject.
+Warning: KiotaBuilder Discriminator EntityId is not inherited from EntityId.
+Warning: KiotaBuilder Discriminator AttentionSendingDomainObject is not inherited from AttentionObject.
+Warning: KiotaBuilder Discriminator AttentionSendingDomainEnvelopeObject is not inherited from AttentionObject.
+Warning: KiotaBuilder Discriminator AttentionIntegrationObject is not inherited from AttentionObject.
+Warning: KiotaBuilder Discriminator AttentionConnectionObject is not inherited from AttentionObject.
+Warning: KiotaBuilder Discriminator AttentionAutomationObject is not inherited from AttentionObject.
+Warning: KiotaBuilder Discriminator AttentionWebhookEndpointObject is not inherited from AttentionObject.
+Warning: KiotaBuilder Discriminator AttentionEventSourceObject is not inherited from AttentionObject.
+Warning: KiotaBuilder Discriminator Timestamp is not inherited from Timestamp.
+Warning: KiotaBuilder Discriminator VersionNumber is not inherited from VersionNumber.
+Warning: KiotaBuilder Discriminator MomentSchedule is not inherited from BroadcastSchedule.
+Warning: KiotaBuilder Discriminator LocalTimeSchedule is not inherited from BroadcastSchedule.
+Warning: KiotaBuilder Discriminator EmailAddress is not inherited from EmailAddress.
+Warning: KiotaBuilder Discriminator ContactName is not inherited from ContactName.
+Warning: KiotaBuilder Discriminator TimeZoneName is not inherited from TimeZoneName.
+Warning: KiotaBuilder Discriminator CurrencyCode is not inherited from CurrencyCode.
+Warning: KiotaBuilder Discriminator CountryCode is not inherited from CountryCode.
+Warning: KiotaBuilder Discriminator LocaleTag is not inherited from LocaleTag.
+Warning: KiotaBuilder Discriminator ContactCity is not inherited from ContactCity.
+Warning: KiotaBuilder Discriminator ImageUrl is not inherited from ImageUrl.
+Warning: KiotaBuilder Discriminator FirstSenderGenericConfig is not inherited from FirstSenderConfigInput.
+Warning: KiotaBuilder Discriminator GenericConfig is not inherited from IntegrationConfig.
+Warning: KiotaBuilder Discriminator MaxPerSecond is not inherited from MaxPerSecond.
+Warning: KiotaBuilder Discriminator MaxPerDay is not inherited from MaxPerDay.
+Warning: KiotaBuilder Discriminator GenericConfigInput is not inherited from CreateIntegrationConfigInput.
+Warning: KiotaBuilder Discriminator ClientEventId is not inherited from ClientEventId.
+Warning: KiotaBuilder Discriminator GenericConfigInput is not inherited from IntegrationConfigInput.
+Warning: KiotaBuilder Discriminator StepId is not inherited from StepId.
+Warning: KiotaBuilder Discriminator FrequencyCapMaxMessages is not inherited from FrequencyCapMaxMessages.
+Warning: KiotaBuilder Discriminator FrequencyCapPeriodMinutes is not inherited from FrequencyCapPeriodMinutes.
+Warning: KiotaBuilder Discriminator TriggerSource is not inherited from RulePropertySource.
+Warning: KiotaBuilder Discriminator TriggerSourceInput is not inherited from RulePropertySourceInput.

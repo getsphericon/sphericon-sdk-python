@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#MISE description="Generate the client from the contract of a Sphericon release: `mise run generate v0.20.2`, by default the one in OPENAPI_VERSION"
+#MISE tools={kiota="1.40.0", jq="1"}
+#MISE env={KIOTA_CLI_TELEMETRY_OPTOUT="true", KIOTA_OFFLINE_ENABLED="true"}
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+
+version=${1:-$(cat OPENAPI_VERSION)}
+source=https://raw.githubusercontent.com/getsphericon/sphericon/$version
+mkdir -p tmp
+curl --fail --silent --show-error --location --retry 3 --output tmp/external.openapi.json "$source/openapi/external.openapi.json"
+curl --fail --silent --show-error --location --retry 3 --output tmp/kiota.jq "$source/sdks/kiota.jq"
+
+# The filter gives Kiota the shapes it reads the same way on every run.
+jq --from-file tmp/kiota.jq tmp/external.openapi.json > tmp/contract.json
+kiota generate --openapi tmp/contract.json -l Python -n sphericon.generated --class-name ApiClient \
+  --output sphericon/generated --backing-store --clean-output
+
+echo "$version" > OPENAPI_VERSION
+VERSION=$version perl -pi -e 's/(Generated from Sphericon )v\S+(?=\.$)/$1$ENV{VERSION}/' README.md

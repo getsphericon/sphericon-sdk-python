@@ -1,0 +1,11 @@
+min_version = "2026.12.11"
+
+[tools]
+python = "3.10"
+uv = "latest"
+
+[tasks.test]
+description = "Build the package and run the tests"
+run = [
+  "uv run --isolated --no-project --with . python tests/client.py",
+]

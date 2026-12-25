@@ -1,0 +1,40 @@
+name: release
+
+# A push to main keeps the release pull request up to date; merging that pull request makes the
+# release. Once a day the client is generated again if Sphericon has a new release.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name != 'push'
+    permissions:
+      contents: write
+      issues: write
+    uses: getsphericon/sphericon/.github/workflows/sdk-update.yml@main
+
+  # A push made with GITHUB_TOKEN starts no workflow, so the update's commit is picked up here.
+  release-please:
+    needs: update
+    if: ${{ !cancelled() && needs.update.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
