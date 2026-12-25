@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0 (2026-12-25)
+
+
+### Features
+
+* a Python client of the Sphericon API ([42196fe](https://github.com/getsphericon/sphericon-sdk-python/commit/42196fe3ff0593322cca1d27403d155ca7ff29c8))
+
+
+### Bug Fixes
+
+* clear a field under the name the API knows ([ba8ea7b](https://github.com/getsphericon/sphericon-sdk-python/commit/ba8ea7b8f8646a1a0523124bc65f992dcc58e347))
