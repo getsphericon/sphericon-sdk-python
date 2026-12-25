@@ -2,3 +2,5 @@
 /build/
 *.egg-info/
 __pycache__/
+# The generator's own log differs from run to run.
+.kiota.log
