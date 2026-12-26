@@ -18,7 +18,7 @@ Add `@` and a [release](https://github.com/getsphericon/sphericon-sdk-python/rel
 
 ## Connect
 
-Create an API token in the workspace's **Settings → Developers** and keep it on the server. The
+Create an API token in the workspace's **Settings → API access** and keep it on the server. The
 asynchronous context manager closes the HTTP client when the block ends:
 
 ```python
