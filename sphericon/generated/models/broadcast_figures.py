@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 @dataclass
 class BroadcastFigures(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The delivery figures every Channel reports of a broadcast, derived from its recipients and theirmessages: a Broadcast's summary answers them, and each Channel's figures on /site spread them besidethe figures of its own (ADR 0210).
+    The delivery figures every Channel reports of a broadcast, derived from its recipients and theirmessages: a Broadcast's summary answers them, and each Channel's figures on /ui spread them besidethe figures of its own (ADR 0210).
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
