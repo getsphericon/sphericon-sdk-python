@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/getsphericon/sphericon-sdk-python/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* generate from Sphericon v0.23.1 ([8243036](https://github.com/getsphericon/sphericon-sdk-python/commit/8243036b654029fc51ca90de944e1c773fb24efb))
+
+
+### Documentation
+
+* name the console page that makes an API token ([bd778fd](https://github.com/getsphericon/sphericon-sdk-python/commit/bd778fd989aa3ed09f92c90694d3518d4c09b7d0))
+
 ## [0.2.0](https://github.com/getsphericon/sphericon-sdk-python/compare/v0.1.0...v0.2.0) (2026-12-25)
 
 
