@@ -30,7 +30,7 @@ class OverviewRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/analytics/overview{?from,interval,to}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/analytics/overview{?from,interval,resultId,to}", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[OverviewRequestBuilderGetQueryParameters]] = None) -> Optional[AnalyticsOverviewResource]:
         """
@@ -89,6 +89,8 @@ class OverviewRequestBuilder(BaseRequestBuilder):
                 raise TypeError("original_name cannot be null.")
             if original_name == "from_":
                 return "from"
+            if original_name == "result_id":
+                return "resultId"
             if original_name == "interval":
                 return "interval"
             if original_name == "to":
@@ -100,6 +102,9 @@ class OverviewRequestBuilder(BaseRequestBuilder):
 
         # Adds `series`, the same figures by day (a period of at most 92 days), week or month. The first and the last may be cut by the period.
         interval: Optional[AnalyticsInterval] = None
+
+        # The Result `result` is of. Without it, the first of the list.
+        result_id: Optional[str] = None
 
         # The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
         to: Optional[datetime.date] = None

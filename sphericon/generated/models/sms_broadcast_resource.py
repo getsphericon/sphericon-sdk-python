@@ -10,8 +10,8 @@ if TYPE_CHECKING:
     from .broadcast_schedule import BroadcastSchedule
     from .broadcast_send_state import BroadcastSendState
     from .entity_id import EntityId
-    from .sms_broadcast_content import SmsBroadcastContent
     from .sms_broadcast_resource_channel import SmsBroadcastResource_channel
+    from .sms_broadcast_variant import SmsBroadcastVariant
     from .timestamp import Timestamp
     from .version_number import VersionNumber
 
@@ -29,8 +29,6 @@ class SmsBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
     archived_at: Optional[Timestamp] = None
     # The Channel the broadcast sends on, fixed when it was created
     channel: Optional[SmsBroadcastResource_channel] = None
-    # What the broadcast says, in the shape of its Channel
-    content: Optional[SmsBroadcastContent] = None
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # When the broadcast failed
@@ -55,6 +53,8 @@ class SmsBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
     topic_id: Optional[EntityId] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
+    # What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+    variants: Optional[list[SmsBroadcastVariant]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> SmsBroadcastResource:
@@ -75,23 +75,22 @@ class SmsBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_schedule import BroadcastSchedule
         from .broadcast_send_state import BroadcastSendState
         from .entity_id import EntityId
-        from .sms_broadcast_content import SmsBroadcastContent
         from .sms_broadcast_resource_channel import SmsBroadcastResource_channel
+        from .sms_broadcast_variant import SmsBroadcastVariant
         from .timestamp import Timestamp
         from .version_number import VersionNumber
 
         from .broadcast_schedule import BroadcastSchedule
         from .broadcast_send_state import BroadcastSendState
         from .entity_id import EntityId
-        from .sms_broadcast_content import SmsBroadcastContent
         from .sms_broadcast_resource_channel import SmsBroadcastResource_channel
+        from .sms_broadcast_variant import SmsBroadcastVariant
         from .timestamp import Timestamp
         from .version_number import VersionNumber
 
         fields: dict[str, Callable[[Any], None]] = {
             "archivedAt": lambda n : setattr(self, 'archived_at', n.get_object_value(Timestamp)),
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(SmsBroadcastResource_channel)),
-            "content": lambda n : setattr(self, 'content', n.get_object_value(SmsBroadcastContent)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "failedAt": lambda n : setattr(self, 'failed_at', n.get_object_value(Timestamp)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
@@ -104,6 +103,7 @@ class SmsBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
             "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
+            "variants": lambda n : setattr(self, 'variants', n.get_collection_of_object_values(SmsBroadcastVariant)),
         }
         return fields
     
@@ -117,7 +117,6 @@ class SmsBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_object_value("archivedAt", self.archived_at)
         writer.write_enum_value("channel", self.channel)
-        writer.write_object_value("content", self.content)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_object_value("failedAt", self.failed_at)
         writer.write_str_value("id", self.id)
@@ -130,6 +129,7 @@ class SmsBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("sentAt", self.sent_at)
         writer.write_object_value("topicId", self.topic_id)
         writer.write_datetime_value("updatedAt", self.updated_at)
+        writer.write_collection_of_object_values("variants", self.variants)
         writer.write_additional_data_value(self.additional_data)
     
 

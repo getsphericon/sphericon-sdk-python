@@ -33,7 +33,7 @@ class ControlGroupPeriodReport(AdditionalDataHolder, BackedModel, Parsable):
     reporting_currency: Optional[CurrencyCode] = None
     # Every other Contact
     rest_contacts: Optional[int] = None
-    # Net revenue per Contact of the Orders' Movements in the period, in the minor unit of theReporting currency (cents for USD); Orders in another currency count nowhere
+    # Net revenue per Contact of the Orders' Movements in the period, in the main unit of theReporting currency (dollars for USD); Orders in another currency count nowhere
     revenue_per_contact: Optional[ControlGroupComparison] = None
     # The percentage of the Contacts it held back
     share: Optional[int] = None

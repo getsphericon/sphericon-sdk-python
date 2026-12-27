@@ -24,7 +24,7 @@ class UpdateConnectionInput(BackedModel, Parsable):
     max_per_day: Optional[MaxPerDay] = None
     # Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep
     max_per_second: Optional[MaxPerSecond] = None
-    # At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
+    # Surrounding spaces are trimmed; a name empty then is refused (400)
     name: Optional[str] = None
     
     @staticmethod

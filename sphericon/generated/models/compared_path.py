@@ -22,7 +22,7 @@ class ComparedPath(AdditionalDataHolder, BackedModel, Parsable):
     path_id: Optional[UUID] = None
     # Samples that succeeded: conversions, clicked messages or credited orders
     successes: Optional[int] = None
-    # The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of the Reporting currency
+    # The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD)
     value: Optional[float] = None
     
     @staticmethod

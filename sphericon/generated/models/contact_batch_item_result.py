@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .contact_batch_status import ContactBatchStatus
     from .contact_batch_warning import ContactBatchWarning
+    from .email_address import EmailAddress
     from .problem_details import ProblemDetails
 
 @dataclass
@@ -28,6 +29,8 @@ class ContactBatchItemResult(AdditionalDataHolder, BackedModel, Parsable):
     index: Optional[int] = None
     # created or updated on success; failed when the item was rejected
     status: Optional[ContactBatchStatus] = None
+    # The address the item likely meant, set with the `email_typo` warning; null otherwise and whenthe item failed. The suggestion is never written to the contact
+    suggested_email: Optional[EmailAddress] = None
     # Traits of the item worth a look; absent when there are none or the item failed
     warnings: Optional[list[ContactBatchWarning]] = None
     
@@ -49,10 +52,12 @@ class ContactBatchItemResult(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .contact_batch_status import ContactBatchStatus
         from .contact_batch_warning import ContactBatchWarning
+        from .email_address import EmailAddress
         from .problem_details import ProblemDetails
 
         from .contact_batch_status import ContactBatchStatus
         from .contact_batch_warning import ContactBatchWarning
+        from .email_address import EmailAddress
         from .problem_details import ProblemDetails
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -60,6 +65,7 @@ class ContactBatchItemResult(AdditionalDataHolder, BackedModel, Parsable):
             "error": lambda n : setattr(self, 'error', n.get_object_value(ProblemDetails)),
             "index": lambda n : setattr(self, 'index', n.get_int_value()),
             "status": lambda n : setattr(self, 'status', n.get_enum_value(ContactBatchStatus)),
+            "suggestedEmail": lambda n : setattr(self, 'suggested_email', n.get_object_value(EmailAddress)),
             "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_enum_values(ContactBatchWarning)),
         }
         return fields
@@ -76,6 +82,7 @@ class ContactBatchItemResult(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("error", self.error)
         writer.write_int_value("index", self.index)
         writer.write_enum_value("status", self.status)
+        writer.write_object_value("suggestedEmail", self.suggested_email)
         writer.write_collection_of_enum_values("warnings", self.warnings)
         writer.write_additional_data_value(self.additional_data)
     

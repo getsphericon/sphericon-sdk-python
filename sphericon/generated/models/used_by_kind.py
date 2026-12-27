@@ -9,4 +9,5 @@ class UsedByKind(str, Enum):
     Enrollment = "enrollment",
     OnsiteForm = "onsiteForm",
     AdAudience = "adAudience",
+    WorkspaceResult = "workspaceResult",
 

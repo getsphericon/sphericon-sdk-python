@@ -60,6 +60,8 @@ class UpsertContactInput(BackedModel, Parsable):
     tags: Optional[list[str]] = None
     # IANA time zone identifier
     time_zone: Optional[TimeZoneName] = None
+    # The evidence of the WhatsApp consent the contact's phone gave outside sphericon: records an`imported` WhatsApp confirmation for the phone, as `POST /confirmations` does. Without it aphone stays unreachable on WhatsApp. An item with it and no phone fails
+    whatsapp_consent: Optional[ImportedConsentEvidence] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> UpsertContactInput:
@@ -122,6 +124,7 @@ class UpsertContactInput(BackedModel, Parsable):
             "subjectId": lambda n : setattr(self, 'subject_id', n.get_object_value(UpsertContactInput_subjectId)),
             "tags": lambda n : setattr(self, 'tags', n.get_collection_of_primitive_values(str)),
             "timeZone": lambda n : setattr(self, 'time_zone', n.get_object_value(TimeZoneName)),
+            "whatsappConsent": lambda n : setattr(self, 'whatsapp_consent', n.get_object_value(ImportedConsentEvidence)),
         }
         return fields
     
@@ -149,5 +152,6 @@ class UpsertContactInput(BackedModel, Parsable):
         writer.write_object_value("subjectId", self.subject_id)
         writer.write_collection_of_primitive_values("tags", self.tags)
         writer.write_object_value("timeZone", self.time_zone)
+        writer.write_object_value("whatsappConsent", self.whatsapp_consent)
     
 

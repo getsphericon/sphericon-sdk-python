@@ -19,7 +19,7 @@ class CreateConnectionInput(BackedModel, Parsable):
 
     # Write-only account settings. Field names come from the installed Provider manifest.
     authorization: Optional[ConnectionSettings] = None
-    # At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
+    # Surrounding spaces are trimmed; a name empty then is refused (400)
     name: Optional[str] = None
     # The providerId property
     provider_id: Optional[str] = None

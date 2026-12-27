@@ -24,7 +24,7 @@ class UpdateAutomationInput(BackedModel, Parsable):
     exit_events: Optional[list[AutomationExitMatcherInput]] = None
     # The Event matcher that ends an active enrollment as goal_reached; null removes it, omittedkeeps it
     goal_event: Optional[EventMatcherInput] = None
-    # At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
+    # Surrounding spaces are trimmed; a name empty then is refused (400)
     name: Optional[str] = None
     # The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step.
     public_name: Optional[str] = None

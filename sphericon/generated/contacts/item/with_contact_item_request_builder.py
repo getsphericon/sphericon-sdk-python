@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from .messages.messages_request_builder import MessagesRequestBuilder
     from .tags.tags_request_builder import TagsRequestBuilder
     from .telegram_start_links.telegram_start_links_request_builder import TelegramStartLinksRequestBuilder
+    from .whatsapp_start_links.whatsapp_start_links_request_builder import WhatsappStartLinksRequestBuilder
 
 class WithContactItemRequestBuilder(BaseRequestBuilder):
     """
@@ -203,6 +204,15 @@ class WithContactItemRequestBuilder(BaseRequestBuilder):
         from .telegram_start_links.telegram_start_links_request_builder import TelegramStartLinksRequestBuilder
 
         return TelegramStartLinksRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def whatsapp_start_links(self) -> WhatsappStartLinksRequestBuilder:
+        """
+        The whatsappStartLinks property
+        """
+        from .whatsapp_start_links.whatsapp_start_links_request_builder import WhatsappStartLinksRequestBuilder
+
+        return WhatsappStartLinksRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class WithContactItemRequestBuilderDeleteRequestConfiguration(RequestConfiguration[QueryParameters]):

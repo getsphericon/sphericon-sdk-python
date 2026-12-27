@@ -20,6 +20,8 @@ class ContactEngagementTrackingInput(BackedModel, Parsable):
     email: Optional[EngagementTrackingObservationInput] = None
     # The consent of the contact's phone on SMS: the item's, else the one the contact has
     sms: Optional[EngagementTrackingObservationInput] = None
+    # The consent of the contact's phone on WhatsApp: the item's, else the one the contact has
+    whatsapp: Optional[EngagementTrackingObservationInput] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ContactEngagementTrackingInput:
@@ -44,6 +46,7 @@ class ContactEngagementTrackingInput(BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "email": lambda n : setattr(self, 'email', n.get_object_value(EngagementTrackingObservationInput)),
             "sms": lambda n : setattr(self, 'sms', n.get_object_value(EngagementTrackingObservationInput)),
+            "whatsapp": lambda n : setattr(self, 'whatsapp', n.get_object_value(EngagementTrackingObservationInput)),
         }
         return fields
     
@@ -57,5 +60,6 @@ class ContactEngagementTrackingInput(BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_object_value("email", self.email)
         writer.write_object_value("sms", self.sms)
+        writer.write_object_value("whatsapp", self.whatsapp)
     
 

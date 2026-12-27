@@ -8,7 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 @dataclass
 class AnalyticsRevenueFigures(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The revenue of the Orders the Workspace sent, over some Report days, in the minor unit of theReporting currency (cents for USD). Each sale, refund and cancellation counts on the day ithappened. Orders in another currency are in no figure.
+    The revenue of the Orders the Workspace sent, over some Report days, in the Reportingcurrency. Each sale, refund and cancellation counts on the day ithappened. Orders in another currency are in no figure.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -18,13 +18,13 @@ class AnalyticsRevenueFigures(AdditionalDataHolder, BackedModel, Parsable):
     # The part of `orders` credited to a Broadcast or an Automation
     attributed_orders: Optional[int] = None
     # The part of `revenue` from Orders credited to a click of a Broadcast's or an Automation's message
-    attributed_revenue: Optional[int] = None
+    attributed_revenue: Optional[str] = None
     # The first Report day, `YYYY-MM-DD`
     from_: Optional[str] = None
     # Orders completed
     orders: Optional[int] = None
     # Net revenue of every Order, whether or not a message led to it
-    revenue: Optional[int] = None
+    revenue: Optional[str] = None
     # The last Report day, included
     to: Optional[str] = None
     
@@ -46,10 +46,10 @@ class AnalyticsRevenueFigures(AdditionalDataHolder, BackedModel, Parsable):
         """
         fields: dict[str, Callable[[Any], None]] = {
             "attributedOrders": lambda n : setattr(self, 'attributed_orders', n.get_int_value()),
-            "attributedRevenue": lambda n : setattr(self, 'attributed_revenue', n.get_int_value()),
+            "attributedRevenue": lambda n : setattr(self, 'attributed_revenue', n.get_str_value()),
             "from": lambda n : setattr(self, 'from_', n.get_str_value()),
             "orders": lambda n : setattr(self, 'orders', n.get_int_value()),
-            "revenue": lambda n : setattr(self, 'revenue', n.get_int_value()),
+            "revenue": lambda n : setattr(self, 'revenue', n.get_str_value()),
             "to": lambda n : setattr(self, 'to', n.get_str_value()),
         }
         return fields
@@ -63,10 +63,10 @@ class AnalyticsRevenueFigures(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_int_value("attributedOrders", self.attributed_orders)
-        writer.write_int_value("attributedRevenue", self.attributed_revenue)
+        writer.write_str_value("attributedRevenue", self.attributed_revenue)
         writer.write_str_value("from", self.from_)
         writer.write_int_value("orders", self.orders)
-        writer.write_int_value("revenue", self.revenue)
+        writer.write_str_value("revenue", self.revenue)
         writer.write_str_value("to", self.to)
         writer.write_additional_data_value(self.additional_data)
     

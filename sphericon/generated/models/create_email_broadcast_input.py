@@ -6,7 +6,8 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .email_broadcast_content_input import EmailBroadcastContentInput
+    from .email_address import EmailAddress
+    from .email_broadcast_variant_input import EmailBroadcastVariantInput
     from .entity_id import EntityId
 
 @dataclass
@@ -17,8 +18,8 @@ class CreateEmailBroadcastInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # What the broadcast says; omitted is an empty subject and body from the integration's default sender
-    content: Optional[EmailBroadcastContentInput] = None
+    # Sender email address: it must be on a verified Sending domain of the workspace, or the create is a 400. Null or omitted means the integration's default.
+    from_email: Optional[EmailAddress] = None
     # Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
     integration_id: Optional[EntityId] = None
     # Internal broadcast name
@@ -27,6 +28,8 @@ class CreateEmailBroadcastInput(BackedModel, Parsable):
     segment_id: Optional[str] = None
     # The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.
     topic_id: Optional[EntityId] = None
+    # What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration's default sender
+    variants: Optional[list[EmailBroadcastVariantInput]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> CreateEmailBroadcastInput:
@@ -44,18 +47,21 @@ class CreateEmailBroadcastInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .email_broadcast_content_input import EmailBroadcastContentInput
+        from .email_address import EmailAddress
+        from .email_broadcast_variant_input import EmailBroadcastVariantInput
         from .entity_id import EntityId
 
-        from .email_broadcast_content_input import EmailBroadcastContentInput
+        from .email_address import EmailAddress
+        from .email_broadcast_variant_input import EmailBroadcastVariantInput
         from .entity_id import EntityId
 
         fields: dict[str, Callable[[Any], None]] = {
-            "content": lambda n : setattr(self, 'content', n.get_object_value(EmailBroadcastContentInput)),
+            "fromEmail": lambda n : setattr(self, 'from_email', n.get_object_value(EmailAddress)),
             "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_str_value()),
             "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
+            "variants": lambda n : setattr(self, 'variants', n.get_collection_of_object_values(EmailBroadcastVariantInput)),
         }
         return fields
     
@@ -67,10 +73,11 @@ class CreateEmailBroadcastInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_object_value("content", self.content)
+        writer.write_object_value("fromEmail", self.from_email)
         writer.write_object_value("integrationId", self.integration_id)
         writer.write_str_value("name", self.name)
         writer.write_str_value("segmentId", self.segment_id)
         writer.write_object_value("topicId", self.topic_id)
+        writer.write_collection_of_object_values("variants", self.variants)
     
 

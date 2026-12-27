@@ -18,8 +18,8 @@ class OrderRevenueTestInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more
-    amount: Optional[int] = None
+    # The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero ormore, and refused with more decimal places than ISO 4217 gives the currency
+    amount: Optional[str] = None
     # The currency of the Orders summed and of the bound
     currency: Optional[str] = None
     # Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
@@ -56,7 +56,7 @@ class OrderRevenueTestInput(BackedModel, Parsable):
         from .order_revenue_test_input_measure import OrderRevenueTestInput_measure
 
         fields: dict[str, Callable[[Any], None]] = {
-            "amount": lambda n : setattr(self, 'amount', n.get_int_value()),
+            "amount": lambda n : setattr(self, 'amount', n.get_str_value()),
             "currency": lambda n : setattr(self, 'currency', n.get_str_value()),
             "line": lambda n : setattr(self, 'line', n.get_object_value(LineFilterInput)),
             "measure": lambda n : setattr(self, 'measure', n.get_enum_value(OrderRevenueTestInput_measure)),
@@ -73,7 +73,7 @@ class OrderRevenueTestInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_int_value("amount", self.amount)
+        writer.write_str_value("amount", self.amount)
         writer.write_str_value("currency", self.currency)
         writer.write_object_value("line", self.line)
         writer.write_enum_value("measure", self.measure)

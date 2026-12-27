@@ -24,7 +24,7 @@ class CreateAutomationInput(BackedModel, Parsable):
     exit_events: Optional[list[AutomationExitMatcherInput]] = None
     # The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.
     goal_event: Optional[EventMatcherInput] = None
-    # At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
+    # Surrounding spaces are trimmed; a name empty then is refused (400)
     name: Optional[str] = None
     # The name recipients see on their Preference page. Required at Publish if a version sends.
     public_name: Optional[str] = None

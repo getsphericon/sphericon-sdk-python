@@ -6,8 +6,9 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .email_broadcast_content_input import EmailBroadcastContentInput
+    from .email_address import EmailAddress
     from .entity_id import EntityId
+    from .update_email_broadcast_variant_input import UpdateEmailBroadcastVariantInput
 
 @dataclass
 class UpdateEmailBroadcastInput(BackedModel, Parsable):
@@ -17,8 +18,8 @@ class UpdateEmailBroadcastInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
-    content: Optional[EmailBroadcastContentInput] = None
+    # Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null goes back to the integration's default, omitted keeps it.
+    from_email: Optional[EmailAddress] = None
     # Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
     integration_id: Optional[EntityId] = None
     # Internal broadcast name
@@ -27,6 +28,8 @@ class UpdateEmailBroadcastInput(BackedModel, Parsable):
     segment_id: Optional[str] = None
     # The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
     topic_id: Optional[EntityId] = None
+    # What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content.
+    variants: Optional[list[UpdateEmailBroadcastVariantInput]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> UpdateEmailBroadcastInput:
@@ -44,18 +47,21 @@ class UpdateEmailBroadcastInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .email_broadcast_content_input import EmailBroadcastContentInput
+        from .email_address import EmailAddress
         from .entity_id import EntityId
+        from .update_email_broadcast_variant_input import UpdateEmailBroadcastVariantInput
 
-        from .email_broadcast_content_input import EmailBroadcastContentInput
+        from .email_address import EmailAddress
         from .entity_id import EntityId
+        from .update_email_broadcast_variant_input import UpdateEmailBroadcastVariantInput
 
         fields: dict[str, Callable[[Any], None]] = {
-            "content": lambda n : setattr(self, 'content', n.get_object_value(EmailBroadcastContentInput)),
+            "fromEmail": lambda n : setattr(self, 'from_email', n.get_object_value(EmailAddress)),
             "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_str_value()),
             "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
+            "variants": lambda n : setattr(self, 'variants', n.get_collection_of_object_values(UpdateEmailBroadcastVariantInput)),
         }
         return fields
     
@@ -67,10 +73,11 @@ class UpdateEmailBroadcastInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_object_value("content", self.content)
+        writer.write_object_value("fromEmail", self.from_email)
         writer.write_object_value("integrationId", self.integration_id)
         writer.write_str_value("name", self.name)
         writer.write_str_value("segmentId", self.segment_id)
         writer.write_object_value("topicId", self.topic_id)
+        writer.write_collection_of_object_values("variants", self.variants)
     
 

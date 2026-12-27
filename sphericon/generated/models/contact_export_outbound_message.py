@@ -68,6 +68,8 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
     opened_at: Optional[Timestamp] = None
     # The provider's message id
     provider_message_id: Optional[ContactExportOutboundMessage_providerMessageId] = None
+    # When the person read the message (WhatsApp)
+    read_at: Optional[Timestamp] = None
     # Sending domain
     sending_domain: Optional[ContactExportOutboundMessage_sendingDomain] = None
     # The unsubscribe Sending source; null for a transactional or confirmation message
@@ -150,6 +152,7 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
             "kind": lambda n : setattr(self, 'kind', n.get_str_value()),
             "openedAt": lambda n : setattr(self, 'opened_at', n.get_object_value(Timestamp)),
             "providerMessageId": lambda n : setattr(self, 'provider_message_id', n.get_object_value(ContactExportOutboundMessage_providerMessageId)),
+            "readAt": lambda n : setattr(self, 'read_at', n.get_object_value(Timestamp)),
             "sendingDomain": lambda n : setattr(self, 'sending_domain', n.get_object_value(ContactExportOutboundMessage_sendingDomain)),
             "sendingSource": lambda n : setattr(self, 'sending_source', n.get_object_value(SendingSource)),
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
@@ -192,6 +195,7 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("kind", self.kind)
         writer.write_object_value("openedAt", self.opened_at)
         writer.write_object_value("providerMessageId", self.provider_message_id)
+        writer.write_object_value("readAt", self.read_at)
         writer.write_object_value("sendingDomain", self.sending_domain)
         writer.write_object_value("sendingSource", self.sending_source)
         writer.write_object_value("sentAt", self.sent_at)

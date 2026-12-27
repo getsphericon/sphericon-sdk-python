@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .broadcast_report_captured_count import BroadcastReport_capturedCount
     from .broadcast_report_complained_count import BroadcastReport_complainedCount
     from .broadcast_report_delivered_count import BroadcastReport_deliveredCount
+    from .broadcast_report_read_count import BroadcastReport_readCount
     from .broadcast_report_single_zone_count import BroadcastReport_singleZoneCount
     from .broadcast_report_undelivered_count import BroadcastReport_undeliveredCount
     from .broadcast_send_state import BroadcastSendState
@@ -22,6 +23,7 @@ if TYPE_CHECKING:
     from .revenue_per_recipient import RevenuePerRecipient
     from .skipped_reason_count import SkippedReasonCount
     from .timestamp import Timestamp
+    from .workspace_result_named_figure import WorkspaceResultNamedFigure
 
 @dataclass
 class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
@@ -67,8 +69,14 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
     opened_count: Optional[OpenCount] = None
     # Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
     pending_count: Optional[int] = None
+    # Messages the person read; null off WhatsApp. Read receipts can be off, so no read does not mean unread. It is no open.
+    read_count: Optional[BroadcastReport_readCount] = None
     # Recipients the broadcast targets
     recipients_total: Optional[int] = None
+    # Each Result after a click (ADR 0404)
+    results: Optional[list[WorkspaceResultNamedFigure]] = None
+    # About when sending goes on, while broadcasts have used their part of a maximum per 24 hours (ADR 0406), the workspace's send cap or the provider limit; null while the broadcast waits for neither
+    resumes_at: Optional[Timestamp] = None
     # Orders credited to the broadcast and their net revenue (ADR 0064)
     revenue: Optional[MessageRevenue] = None
     # The broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
@@ -114,6 +122,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_report_captured_count import BroadcastReport_capturedCount
         from .broadcast_report_complained_count import BroadcastReport_complainedCount
         from .broadcast_report_delivered_count import BroadcastReport_deliveredCount
+        from .broadcast_report_read_count import BroadcastReport_readCount
         from .broadcast_report_single_zone_count import BroadcastReport_singleZoneCount
         from .broadcast_report_undelivered_count import BroadcastReport_undeliveredCount
         from .broadcast_send_state import BroadcastSendState
@@ -126,11 +135,13 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         from .revenue_per_recipient import RevenuePerRecipient
         from .skipped_reason_count import SkippedReasonCount
         from .timestamp import Timestamp
+        from .workspace_result_named_figure import WorkspaceResultNamedFigure
 
         from .broadcast_report_bounced_count import BroadcastReport_bouncedCount
         from .broadcast_report_captured_count import BroadcastReport_capturedCount
         from .broadcast_report_complained_count import BroadcastReport_complainedCount
         from .broadcast_report_delivered_count import BroadcastReport_deliveredCount
+        from .broadcast_report_read_count import BroadcastReport_readCount
         from .broadcast_report_single_zone_count import BroadcastReport_singleZoneCount
         from .broadcast_report_undelivered_count import BroadcastReport_undeliveredCount
         from .broadcast_send_state import BroadcastSendState
@@ -143,6 +154,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         from .revenue_per_recipient import RevenuePerRecipient
         from .skipped_reason_count import SkippedReasonCount
         from .timestamp import Timestamp
+        from .workspace_result_named_figure import WorkspaceResultNamedFigure
 
         fields: dict[str, Callable[[Any], None]] = {
             "bouncedCount": lambda n : setattr(self, 'bounced_count', n.get_object_value(BroadcastReport_bouncedCount)),
@@ -162,7 +174,10 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
             "openRate": lambda n : setattr(self, 'open_rate', n.get_object_value(OpenRate)),
             "openedCount": lambda n : setattr(self, 'opened_count', n.get_object_value(OpenCount)),
             "pendingCount": lambda n : setattr(self, 'pending_count', n.get_int_value()),
+            "readCount": lambda n : setattr(self, 'read_count', n.get_object_value(BroadcastReport_readCount)),
             "recipientsTotal": lambda n : setattr(self, 'recipients_total', n.get_int_value()),
+            "results": lambda n : setattr(self, 'results', n.get_collection_of_object_values(WorkspaceResultNamedFigure)),
+            "resumesAt": lambda n : setattr(self, 'resumes_at', n.get_object_value(Timestamp)),
             "revenue": lambda n : setattr(self, 'revenue', n.get_object_value(MessageRevenue)),
             "revenuePerRecipient": lambda n : setattr(self, 'revenue_per_recipient', n.get_object_value(RevenuePerRecipient)),
             "sendState": lambda n : setattr(self, 'send_state', n.get_enum_value(BroadcastSendState)),
@@ -203,7 +218,10 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("openRate", self.open_rate)
         writer.write_object_value("openedCount", self.opened_count)
         writer.write_int_value("pendingCount", self.pending_count)
+        writer.write_object_value("readCount", self.read_count)
         writer.write_int_value("recipientsTotal", self.recipients_total)
+        writer.write_collection_of_object_values("results", self.results)
+        writer.write_object_value("resumesAt", self.resumes_at)
         writer.write_object_value("revenue", self.revenue)
         writer.write_object_value("revenuePerRecipient", self.revenue_per_recipient)
         writer.write_enum_value("sendState", self.send_state)

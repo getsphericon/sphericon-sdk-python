@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .account_callback import AccountCallback
     from .callback_setup import CallbackSetup
     from .integration_channel import IntegrationChannel
     from .integration_config_kind import IntegrationConfig_kind
@@ -21,9 +22,11 @@ class IntegrationConfig(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere.
+    account_callback: Optional[AccountCallback] = None
     # The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
     address: Optional[str] = None
-    # How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+    # How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender ofanother Channel.
     callback_setup: Optional[CallbackSetup] = None
     # The Channel the sender sends on.
     channel: Optional[IntegrationChannel] = None
@@ -35,6 +38,8 @@ class IntegrationConfig(AdditionalDataHolder, BackedModel, Parsable):
     provider_id: Optional[str] = None
     # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.
     values: Optional[SenderValues] = None
+    # The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; presentonly while `callbackSetup` is `manual`.
+    verify_token: Optional[str] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> IntegrationConfig:
@@ -52,17 +57,20 @@ class IntegrationConfig(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .account_callback import AccountCallback
         from .callback_setup import CallbackSetup
         from .integration_channel import IntegrationChannel
         from .integration_config_kind import IntegrationConfig_kind
         from .sender_values import SenderValues
 
+        from .account_callback import AccountCallback
         from .callback_setup import CallbackSetup
         from .integration_channel import IntegrationChannel
         from .integration_config_kind import IntegrationConfig_kind
         from .sender_values import SenderValues
 
         fields: dict[str, Callable[[Any], None]] = {
+            "accountCallback": lambda n : setattr(self, 'account_callback', n.get_object_value(AccountCallback)),
             "address": lambda n : setattr(self, 'address', n.get_str_value()),
             "callbackSetup": lambda n : setattr(self, 'callback_setup', n.get_enum_value(CallbackSetup)),
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(IntegrationChannel)),
@@ -70,6 +78,7 @@ class IntegrationConfig(AdditionalDataHolder, BackedModel, Parsable):
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(IntegrationConfig_kind)),
             "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
             "values": lambda n : setattr(self, 'values', n.get_object_value(SenderValues)),
+            "verifyToken": lambda n : setattr(self, 'verify_token', n.get_str_value()),
         }
         return fields
     
@@ -81,6 +90,7 @@ class IntegrationConfig(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_object_value("accountCallback", self.account_callback)
         writer.write_str_value("address", self.address)
         writer.write_enum_value("callbackSetup", self.callback_setup)
         writer.write_enum_value("channel", self.channel)
@@ -88,6 +98,7 @@ class IntegrationConfig(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("kind", self.kind)
         writer.write_str_value("providerId", self.provider_id)
         writer.write_object_value("values", self.values)
+        writer.write_str_value("verifyToken", self.verify_token)
         writer.write_additional_data_value(self.additional_data)
     
 

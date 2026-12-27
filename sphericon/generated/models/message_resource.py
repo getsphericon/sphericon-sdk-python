@@ -59,6 +59,8 @@ class MessageResource(AdditionalDataHolder, BackedModel, Parsable):
     kind: Optional[MessageKind] = None
     # When the person first opened the message; an open made by software is not one
     opened_at: Optional[Timestamp] = None
+    # When the person read the message (WhatsApp); it is no open
+    read_at: Optional[Timestamp] = None
     # When the provider accepted the message
     sent_at: Optional[Timestamp] = None
     # Why a `skipped` message was skipped; null on every other delivery state
@@ -69,7 +71,7 @@ class MessageResource(AdditionalDataHolder, BackedModel, Parsable):
     template_id: Optional[EntityId] = None
     # Whether opens and clicks of the message are recorded. False too once its tracking was withdrawn. When false, a null `openedAt` or `clickedAt` says nothing about the person
     tracked: Optional[bool] = None
-    # When the provider reported the message undelivered (SMS)
+    # When the provider reported the message undelivered (SMS, WhatsApp)
     undelivered_at: Optional[Timestamp] = None
     # The provider's error code of the undelivered report; null when it gave none
     undelivered_code: Optional[MessageResource_undeliveredCode] = None
@@ -129,6 +131,7 @@ class MessageResource(AdditionalDataHolder, BackedModel, Parsable):
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(MessageKind)),
             "openedAt": lambda n : setattr(self, 'opened_at', n.get_object_value(Timestamp)),
+            "readAt": lambda n : setattr(self, 'read_at', n.get_object_value(Timestamp)),
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
             "skippedReason": lambda n : setattr(self, 'skipped_reason', n.get_enum_value(SkippedReason)),
             "subject": lambda n : setattr(self, 'subject', n.get_object_value(MessageResource_subject)),
@@ -164,6 +167,7 @@ class MessageResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("id", self.id)
         writer.write_enum_value("kind", self.kind)
         writer.write_object_value("openedAt", self.opened_at)
+        writer.write_object_value("readAt", self.read_at)
         writer.write_object_value("sentAt", self.sent_at)
         writer.write_enum_value("skippedReason", self.skipped_reason)
         writer.write_object_value("subject", self.subject)

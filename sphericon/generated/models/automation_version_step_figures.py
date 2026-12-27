@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .deferral_cause_count import DeferralCauseCount
     from .revenue_per_recipient import RevenuePerRecipient
     from .skipped_reason_count import SkippedReasonCount
+    from .workspace_result_named_figure import WorkspaceResultNamedFigure
 
 @dataclass
 class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
@@ -22,6 +23,8 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` itis the Step's click rate
+    clicked: Optional[int] = None
     # Delivery and engagement on the Step's Channel in this sending version
     figures: Optional[AutomationChannelFigures] = None
     # The revenue of the Orders credited to clicks of the version's Step's messages over itstracked messages, as in AutomationStepFigures
@@ -42,6 +45,8 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
     version: Optional[int] = None
     # The active enrollments of the version standing on the Step whose send waits now, by cause, asin AutomationStepFigures
     waiting_by_cause: Optional[list[DeferralCauseCount]] = None
+    # Each Result after a click of these messages (ADR 0404): its rate is over the same trackedmessages as the click rate
+    workspace_results: Optional[list[WorkspaceResultNamedFigure]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AutomationVersionStepFigures:
@@ -63,13 +68,16 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
         from .deferral_cause_count import DeferralCauseCount
         from .revenue_per_recipient import RevenuePerRecipient
         from .skipped_reason_count import SkippedReasonCount
+        from .workspace_result_named_figure import WorkspaceResultNamedFigure
 
         from .automation_channel_figures import AutomationChannelFigures
         from .deferral_cause_count import DeferralCauseCount
         from .revenue_per_recipient import RevenuePerRecipient
         from .skipped_reason_count import SkippedReasonCount
+        from .workspace_result_named_figure import WorkspaceResultNamedFigure
 
         fields: dict[str, Callable[[Any], None]] = {
+            "clicked": lambda n : setattr(self, 'clicked', n.get_int_value()),
             "figures": lambda n : setattr(self, 'figures', n.get_object_value(AutomationChannelFigures)),
             "revenuePerRecipient": lambda n : setattr(self, 'revenue_per_recipient', n.get_object_value(RevenuePerRecipient)),
             "sent": lambda n : setattr(self, 'sent', n.get_int_value()),
@@ -80,6 +88,7 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
             "unconfirmed": lambda n : setattr(self, 'unconfirmed', n.get_int_value()),
             "version": lambda n : setattr(self, 'version', n.get_int_value()),
             "waitingByCause": lambda n : setattr(self, 'waiting_by_cause', n.get_collection_of_object_values(DeferralCauseCount)),
+            "workspaceResults": lambda n : setattr(self, 'workspace_results', n.get_collection_of_object_values(WorkspaceResultNamedFigure)),
         }
         return fields
     
@@ -91,6 +100,7 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_int_value("clicked", self.clicked)
         writer.write_object_value("figures", self.figures)
         writer.write_object_value("revenuePerRecipient", self.revenue_per_recipient)
         writer.write_int_value("sent", self.sent)
@@ -101,6 +111,7 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("unconfirmed", self.unconfirmed)
         writer.write_int_value("version", self.version)
         writer.write_collection_of_object_values("waitingByCause", self.waiting_by_cause)
+        writer.write_collection_of_object_values("workspaceResults", self.workspace_results)
         writer.write_additional_data_value(self.additional_data)
     
 

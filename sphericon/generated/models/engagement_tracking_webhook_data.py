@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 @dataclass
 class EngagementTrackingWebhookData(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The data of `email.engagement_tracking_granted`, `email.engagement_tracking_denied` and their `sms.` and `telegram.` siblings
+    The data of `email.engagement_tracking_granted`, `email.engagement_tracking_denied` and their `sms.`, `telegram.` and `whatsapp.` siblings
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

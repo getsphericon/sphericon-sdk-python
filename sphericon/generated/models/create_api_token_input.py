@@ -16,7 +16,7 @@ class CreateApiTokenInput(BackedModel, Parsable):
 
     # The expiresAt property
     expires_at: Optional[Timestamp] = None
-    # At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
+    # Surrounding spaces are trimmed; a name empty then is refused (400)
     name: Optional[str] = None
     # The scopes property
     scopes: Optional[list[ApiTokenScope]] = None

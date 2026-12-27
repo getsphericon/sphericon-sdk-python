@@ -22,7 +22,7 @@ class UpdateRuleInput(BackedModel, Parsable):
     actions: Optional[list[RuleActionInput]] = None
     # A Rule's Condition: the tree of tests the Contact and the Event that fired the Rule match
     condition: Optional[RuleConditionInput] = None
-    # At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
+    # Surrounding spaces are trimmed; a name empty then is refused (400)
     name: Optional[str] = None
     # The Event actions that make the Rule fire; at least one
     trigger_events: Optional[list[RuleTriggerEventInput]] = None

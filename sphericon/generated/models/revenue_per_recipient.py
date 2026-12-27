@@ -20,15 +20,15 @@ class RevenuePerRecipient(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency
-    amount: Optional[int] = None
+    # Net revenue of the Orders credited to clicks of the tracked messages, refunds included
+    amount: Optional[str] = None
     # When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked.
     credit_closes_at: Optional[Timestamp] = None
     # The Reporting currency, null until the first order or an owner or admin sets it
     reporting_currency: Optional[CurrencyCode] = None
     # The messages that went out tracked and whose tracking was not withdrawn since, the denominator
     tracked_messages: Optional[int] = None
-    # `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message
+    # `amount` over `trackedMessages`, in the main unit of the Reporting currency (dollars for USD), unrounded; null with no Reporting currency or no tracked message
     value: Optional[RevenuePerRecipient_value] = None
     
     @staticmethod
@@ -56,7 +56,7 @@ class RevenuePerRecipient(AdditionalDataHolder, BackedModel, Parsable):
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
-            "amount": lambda n : setattr(self, 'amount', n.get_int_value()),
+            "amount": lambda n : setattr(self, 'amount', n.get_str_value()),
             "creditClosesAt": lambda n : setattr(self, 'credit_closes_at', n.get_object_value(Timestamp)),
             "reportingCurrency": lambda n : setattr(self, 'reporting_currency', n.get_object_value(CurrencyCode)),
             "trackedMessages": lambda n : setattr(self, 'tracked_messages', n.get_int_value()),
@@ -72,7 +72,7 @@ class RevenuePerRecipient(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_int_value("amount", self.amount)
+        writer.write_str_value("amount", self.amount)
         writer.write_object_value("creditClosesAt", self.credit_closes_at)
         writer.write_object_value("reportingCurrency", self.reporting_currency)
         writer.write_int_value("trackedMessages", self.tracked_messages)

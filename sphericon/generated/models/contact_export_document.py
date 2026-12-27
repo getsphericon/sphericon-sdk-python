@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from .contact_export_tag import ContactExportTag
     from .contact_export_unsubscribe import ContactExportUnsubscribe
     from .contact_export_visitor import ContactExportVisitor
+    from .contact_export_whatsapp_user_id import ContactExportWhatsappUserId
 
 @dataclass
 class ContactExportDocument(AdditionalDataHolder, BackedModel, Parsable):
@@ -44,6 +45,8 @@ class ContactExportDocument(AdditionalDataHolder, BackedModel, Parsable):
     unsubscribes: Optional[list[ContactExportUnsubscribe]] = None
     # Visitors bound to the contact
     visitors: Optional[list[ContactExportVisitor]] = None
+    # WhatsApp user ids of the contact's number
+    whatsapp_user_ids: Optional[list[ContactExportWhatsappUserId]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ContactExportDocument:
@@ -70,6 +73,7 @@ class ContactExportDocument(AdditionalDataHolder, BackedModel, Parsable):
         from .contact_export_tag import ContactExportTag
         from .contact_export_unsubscribe import ContactExportUnsubscribe
         from .contact_export_visitor import ContactExportVisitor
+        from .contact_export_whatsapp_user_id import ContactExportWhatsappUserId
 
         from .contact_export_broadcast_recipient import ContactExportBroadcastRecipient
         from .contact_export_confirmation import ContactExportConfirmation
@@ -80,6 +84,7 @@ class ContactExportDocument(AdditionalDataHolder, BackedModel, Parsable):
         from .contact_export_tag import ContactExportTag
         from .contact_export_unsubscribe import ContactExportUnsubscribe
         from .contact_export_visitor import ContactExportVisitor
+        from .contact_export_whatsapp_user_id import ContactExportWhatsappUserId
 
         fields: dict[str, Callable[[Any], None]] = {
             "broadcastRecipients": lambda n : setattr(self, 'broadcast_recipients', n.get_collection_of_object_values(ContactExportBroadcastRecipient)),
@@ -91,6 +96,7 @@ class ContactExportDocument(AdditionalDataHolder, BackedModel, Parsable):
             "tags": lambda n : setattr(self, 'tags', n.get_collection_of_object_values(ContactExportTag)),
             "unsubscribes": lambda n : setattr(self, 'unsubscribes', n.get_collection_of_object_values(ContactExportUnsubscribe)),
             "visitors": lambda n : setattr(self, 'visitors', n.get_collection_of_object_values(ContactExportVisitor)),
+            "whatsappUserIds": lambda n : setattr(self, 'whatsapp_user_ids', n.get_collection_of_object_values(ContactExportWhatsappUserId)),
         }
         return fields
     
@@ -111,6 +117,7 @@ class ContactExportDocument(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_collection_of_object_values("tags", self.tags)
         writer.write_collection_of_object_values("unsubscribes", self.unsubscribes)
         writer.write_collection_of_object_values("visitors", self.visitors)
+        writer.write_collection_of_object_values("whatsappUserIds", self.whatsapp_user_ids)
         writer.write_additional_data_value(self.additional_data)
     
 

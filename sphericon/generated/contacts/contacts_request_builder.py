@@ -179,10 +179,10 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         # Only the Contacts created at or after this time
         created_after: Optional[datetime.datetime] = None
 
-        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        # From 1; a page past the last one is empty
         page: Optional[int] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        # Most items on the page
         page_size: Optional[int] = None
 
         # Only the Contacts this Segment matches now, for a token that has `segments:read` too. An unknown Segment answers 404

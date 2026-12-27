@@ -22,11 +22,12 @@ if TYPE_CHECKING:
     from .wait_for_event_step import WaitForEventStep
     from .wait_step import WaitStep
     from .wait_until_step import WaitUntilStep
+    from .whats_app_step import WhatsAppStep
 
 @dataclass
 class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, NotifyStep, RecordOptOutStep, RemoveTagStep, SetFieldStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
+    Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, NotifyStep, RecordOptOutStep, RemoveTagStep, SetFieldStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep, WhatsAppStep
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -63,6 +64,8 @@ class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
     wait_step: Optional[WaitStep] = None
     # Composed type representation for type WaitUntilStep
     wait_until_step: Optional[WaitUntilStep] = None
+    # Composed type representation for type WhatsAppStep
+    whats_app_step: Optional[WhatsAppStep] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> SplitPathStep:
@@ -143,6 +146,10 @@ class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
             from .wait_until_step import WaitUntilStep
 
             result.wait_until_step = WaitUntilStep()
+        elif mapping_value and mapping_value.casefold() == "whatsapp".casefold():
+            from .whats_app_step import WhatsAppStep
+
+            result.whats_app_step = WhatsAppStep()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -166,6 +173,7 @@ class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
         from .wait_for_event_step import WaitForEventStep
         from .wait_step import WaitStep
         from .wait_until_step import WaitUntilStep
+        from .whats_app_step import WhatsAppStep
 
         if self.apply_tag_step:
             return self.apply_tag_step.get_field_deserializers()
@@ -199,6 +207,8 @@ class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
             return self.wait_step.get_field_deserializers()
         if self.wait_until_step:
             return self.wait_until_step.get_field_deserializers()
+        if self.whats_app_step:
+            return self.whats_app_step.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -241,5 +251,7 @@ class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.wait_step)
         elif self.wait_until_step is not None:
             writer.write_object_value(None, self.wait_until_step)
+        elif self.whats_app_step is not None:
+            writer.write_object_value(None, self.whats_app_step)
     
 

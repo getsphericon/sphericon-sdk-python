@@ -9,8 +9,9 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .broadcast_schedule import BroadcastSchedule
     from .broadcast_send_state import BroadcastSendState
-    from .email_broadcast_content import EmailBroadcastContent
+    from .email_address import EmailAddress
     from .email_broadcast_resource_channel import EmailBroadcastResource_channel
+    from .email_broadcast_variant import EmailBroadcastVariant
     from .entity_id import EntityId
     from .timestamp import Timestamp
     from .version_number import VersionNumber
@@ -29,12 +30,12 @@ class EmailBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
     archived_at: Optional[Timestamp] = None
     # The Channel the broadcast sends on, fixed when it was created
     channel: Optional[EmailBroadcastResource_channel] = None
-    # What the broadcast says, in the shape of its Channel
-    content: Optional[EmailBroadcastContent] = None
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # When the broadcast failed
     failed_at: Optional[Timestamp] = None
+    # Sender email address; null is the integration's default
+    from_email: Optional[EmailAddress] = None
     # Unique identifier
     id: Optional[str] = None
     # Internal broadcast name
@@ -55,6 +56,8 @@ class EmailBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
     topic_id: Optional[EntityId] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
+    # What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+    variants: Optional[list[EmailBroadcastVariant]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> EmailBroadcastResource:
@@ -74,16 +77,18 @@ class EmailBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .broadcast_schedule import BroadcastSchedule
         from .broadcast_send_state import BroadcastSendState
-        from .email_broadcast_content import EmailBroadcastContent
+        from .email_address import EmailAddress
         from .email_broadcast_resource_channel import EmailBroadcastResource_channel
+        from .email_broadcast_variant import EmailBroadcastVariant
         from .entity_id import EntityId
         from .timestamp import Timestamp
         from .version_number import VersionNumber
 
         from .broadcast_schedule import BroadcastSchedule
         from .broadcast_send_state import BroadcastSendState
-        from .email_broadcast_content import EmailBroadcastContent
+        from .email_address import EmailAddress
         from .email_broadcast_resource_channel import EmailBroadcastResource_channel
+        from .email_broadcast_variant import EmailBroadcastVariant
         from .entity_id import EntityId
         from .timestamp import Timestamp
         from .version_number import VersionNumber
@@ -91,9 +96,9 @@ class EmailBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "archivedAt": lambda n : setattr(self, 'archived_at', n.get_object_value(Timestamp)),
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(EmailBroadcastResource_channel)),
-            "content": lambda n : setattr(self, 'content', n.get_object_value(EmailBroadcastContent)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "failedAt": lambda n : setattr(self, 'failed_at', n.get_object_value(Timestamp)),
+            "fromEmail": lambda n : setattr(self, 'from_email', n.get_object_value(EmailAddress)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
@@ -104,6 +109,7 @@ class EmailBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
             "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
+            "variants": lambda n : setattr(self, 'variants', n.get_collection_of_object_values(EmailBroadcastVariant)),
         }
         return fields
     
@@ -117,9 +123,9 @@ class EmailBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_object_value("archivedAt", self.archived_at)
         writer.write_enum_value("channel", self.channel)
-        writer.write_object_value("content", self.content)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_object_value("failedAt", self.failed_at)
+        writer.write_object_value("fromEmail", self.from_email)
         writer.write_str_value("id", self.id)
         writer.write_str_value("name", self.name)
         writer.write_int_value("revision", self.revision)
@@ -130,6 +136,7 @@ class EmailBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("sentAt", self.sent_at)
         writer.write_object_value("topicId", self.topic_id)
         writer.write_datetime_value("updatedAt", self.updated_at)
+        writer.write_collection_of_object_values("variants", self.variants)
         writer.write_additional_data_value(self.additional_data)
     
 

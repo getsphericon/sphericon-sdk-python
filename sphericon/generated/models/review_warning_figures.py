@@ -18,9 +18,9 @@ class ReviewWarningFigures(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`)
     busiest_day: Optional[int] = None
-    # When the send cap would have let the broadcast out in full (`send_cap`)
+    # About when the broadcast would have gone out in full (`send_cap`)
     finishes_at: Optional[datetime.datetime] = None
-    # The messages per 24 hours the send cap lets out (`send_cap`)
+    # The messages per 24 hours the send cap lets broadcasts send (`send_cap`)
     per_day: Optional[int] = None
     # The recipients the broadcast would take now (`send_cap`, `volume_jump`)
     recipients: Optional[int] = None

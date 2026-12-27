@@ -18,8 +18,8 @@ class MessageRevenue(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # Net revenue of those Orders, in the minor unit of the Reporting currency (cents for USD)
-    amount: Optional[int] = None
+    # Net revenue of those Orders
+    amount: Optional[str] = None
     # Orders completed that are credited to it, in the Reporting currency
     orders: Optional[int] = None
     # The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then
@@ -46,7 +46,7 @@ class MessageRevenue(AdditionalDataHolder, BackedModel, Parsable):
         from .currency_code import CurrencyCode
 
         fields: dict[str, Callable[[Any], None]] = {
-            "amount": lambda n : setattr(self, 'amount', n.get_int_value()),
+            "amount": lambda n : setattr(self, 'amount', n.get_str_value()),
             "orders": lambda n : setattr(self, 'orders', n.get_int_value()),
             "reportingCurrency": lambda n : setattr(self, 'reporting_currency', n.get_object_value(CurrencyCode)),
         }
@@ -60,7 +60,7 @@ class MessageRevenue(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_int_value("amount", self.amount)
+        writer.write_str_value("amount", self.amount)
         writer.write_int_value("orders", self.orders)
         writer.write_object_value("reportingCurrency", self.reporting_currency)
         writer.write_additional_data_value(self.additional_data)

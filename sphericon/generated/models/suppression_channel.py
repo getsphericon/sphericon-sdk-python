@@ -4,4 +4,5 @@ class SuppressionChannel(str, Enum):
     Email = "email",
     Telegram = "telegram",
     Sms = "sms",
+    Whatsapp = "whatsapp",
 

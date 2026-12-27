@@ -97,10 +97,10 @@ class AttemptsRequestBuilder(BaseRequestBuilder):
         # Only the attempts with this outcome
         outcome: Optional[WebhookAttemptOutcome] = None
 
-        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        # From 1; a page past the last one is empty
         page: Optional[int] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        # Most items on the page
         page_size: Optional[int] = None
 
     

@@ -17,6 +17,8 @@ if TYPE_CHECKING:
     from .automation_step_figures import AutomationStepFigures
     from .automation_version_step_figures import AutomationVersionStepFigures
     from .automation_wait_until_figures import AutomationWaitUntilFigures
+    from .automation_workspace_result import AutomationWorkspaceResult
+    from .entity_id import EntityId
     from .link_clicks import LinkClicks
     from .message_revenue import MessageRevenue
     from .revenue_per_recipient import RevenuePerRecipient
@@ -35,6 +37,8 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
     channels: Optional[list[AutomationChannelFigures]] = None
     # Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.
     enroll_steps: Optional[list[AutomationEnrollFigures]] = None
+    # The Result whose matcher is that of the goal of the live version, else of the draft, filterincluded; null when the goal is no Result
+    goal_result_id: Optional[EntityId] = None
     # One entry per clicked link, most clicked first
     links: Optional[list[LinkClicks]] = None
     # Each Notify step by its Step id, summed over every version that had it: the Enrollments whoseNotice it queued and those it skipped, by reason, counted in the current period on the momentthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step anyEnrollment left in the period.
@@ -59,6 +63,8 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
     version_steps: Optional[list[AutomationVersionStepFigures]] = None
     # Each Wait until by its Step id, summed over every version that had it: the enrollments thatleft it in the current period without waiting, because its date had no moment ahead within 366days (ADR 0126). In Step id order: one entry per Wait until any enrollment left so, so one thatevery enrollment waited on has none
     wait_until_steps: Optional[list[AutomationWaitUntilFigures]] = None
+    # Each Result after a click of any of the Automation's messages, over its whole historywhatever the period (ADR 0404), in the list's order; empty while the list is
+    workspace_results: Optional[list[AutomationWorkspaceResult]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AutomationReport:
@@ -87,6 +93,8 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         from .automation_step_figures import AutomationStepFigures
         from .automation_version_step_figures import AutomationVersionStepFigures
         from .automation_wait_until_figures import AutomationWaitUntilFigures
+        from .automation_workspace_result import AutomationWorkspaceResult
+        from .entity_id import EntityId
         from .link_clicks import LinkClicks
         from .message_revenue import MessageRevenue
         from .revenue_per_recipient import RevenuePerRecipient
@@ -102,6 +110,8 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         from .automation_step_figures import AutomationStepFigures
         from .automation_version_step_figures import AutomationVersionStepFigures
         from .automation_wait_until_figures import AutomationWaitUntilFigures
+        from .automation_workspace_result import AutomationWorkspaceResult
+        from .entity_id import EntityId
         from .link_clicks import LinkClicks
         from .message_revenue import MessageRevenue
         from .revenue_per_recipient import RevenuePerRecipient
@@ -109,6 +119,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "channels": lambda n : setattr(self, 'channels', n.get_collection_of_object_values(AutomationChannelFigures)),
             "enrollSteps": lambda n : setattr(self, 'enroll_steps', n.get_collection_of_object_values(AutomationEnrollFigures)),
+            "goalResultId": lambda n : setattr(self, 'goal_result_id', n.get_object_value(EntityId)),
             "links": lambda n : setattr(self, 'links', n.get_collection_of_object_values(LinkClicks)),
             "notifySteps": lambda n : setattr(self, 'notify_steps', n.get_collection_of_object_values(AutomationNotifyFigures)),
             "optOutSteps": lambda n : setattr(self, 'opt_out_steps', n.get_collection_of_object_values(AutomationOptOutFigures)),
@@ -121,6 +132,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
             "steps": lambda n : setattr(self, 'steps', n.get_collection_of_object_values(AutomationStepFigures)),
             "versionSteps": lambda n : setattr(self, 'version_steps', n.get_collection_of_object_values(AutomationVersionStepFigures)),
             "waitUntilSteps": lambda n : setattr(self, 'wait_until_steps', n.get_collection_of_object_values(AutomationWaitUntilFigures)),
+            "workspaceResults": lambda n : setattr(self, 'workspace_results', n.get_collection_of_object_values(AutomationWorkspaceResult)),
         }
         return fields
     
@@ -134,6 +146,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_collection_of_object_values("channels", self.channels)
         writer.write_collection_of_object_values("enrollSteps", self.enroll_steps)
+        writer.write_object_value("goalResultId", self.goal_result_id)
         writer.write_collection_of_object_values("links", self.links)
         writer.write_collection_of_object_values("notifySteps", self.notify_steps)
         writer.write_collection_of_object_values("optOutSteps", self.opt_out_steps)
@@ -146,6 +159,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_collection_of_object_values("steps", self.steps)
         writer.write_collection_of_object_values("versionSteps", self.version_steps)
         writer.write_collection_of_object_values("waitUntilSteps", self.wait_until_steps)
+        writer.write_collection_of_object_values("workspaceResults", self.workspace_results)
         writer.write_additional_data_value(self.additional_data)
     
 

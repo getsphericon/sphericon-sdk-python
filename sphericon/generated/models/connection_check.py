@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .connection_check_state import ConnectionCheckState
     from .connection_feature_check import ConnectionFeatureCheck
     from .connection_permission_check import ConnectionPermissionCheck
+    from .connection_sender_check import ConnectionSenderCheck
     from .sender_warning import SenderWarning
 
 @dataclass
@@ -33,6 +34,8 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
     issue: Optional[ConnectionCheckIssue] = None
     # The permissions property
     permissions: Optional[list[ConnectionPermissionCheck]] = None
+    # What the Provider says of each sender of the account that it is asked about on its own, such as a WhatsApp business phone number (ADR 0403); absent where it asks about none. The check stores what it reads, as the hourly read does.
+    senders: Optional[list[ConnectionSenderCheck]] = None
     # What the check found wrong with a setting, by code and property.
     warnings: Optional[list[SenderWarning]] = None
     
@@ -57,6 +60,7 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
         from .connection_check_state import ConnectionCheckState
         from .connection_feature_check import ConnectionFeatureCheck
         from .connection_permission_check import ConnectionPermissionCheck
+        from .connection_sender_check import ConnectionSenderCheck
         from .sender_warning import SenderWarning
 
         from .connection_account_balance import ConnectionAccountBalance
@@ -64,6 +68,7 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
         from .connection_check_state import ConnectionCheckState
         from .connection_feature_check import ConnectionFeatureCheck
         from .connection_permission_check import ConnectionPermissionCheck
+        from .connection_sender_check import ConnectionSenderCheck
         from .sender_warning import SenderWarning
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -72,6 +77,7 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
             "features": lambda n : setattr(self, 'features', n.get_collection_of_object_values(ConnectionFeatureCheck)),
             "issue": lambda n : setattr(self, 'issue', n.get_enum_value(ConnectionCheckIssue)),
             "permissions": lambda n : setattr(self, 'permissions', n.get_collection_of_object_values(ConnectionPermissionCheck)),
+            "senders": lambda n : setattr(self, 'senders', n.get_collection_of_object_values(ConnectionSenderCheck)),
             "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_object_values(SenderWarning)),
         }
         return fields
@@ -89,6 +95,7 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_collection_of_object_values("features", self.features)
         writer.write_enum_value("issue", self.issue)
         writer.write_collection_of_object_values("permissions", self.permissions)
+        writer.write_collection_of_object_values("senders", self.senders)
         writer.write_collection_of_object_values("warnings", self.warnings)
         writer.write_additional_data_value(self.additional_data)
     

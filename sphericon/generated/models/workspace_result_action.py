@@ -1,0 +1,27 @@
+from enum import Enum
+
+class WorkspaceResultAction(str, Enum):
+    Onsite_formClicked = "onsite_form.clicked",
+    Onsite_formSubmitted = "onsite_form.submitted",
+    ContactCreated = "contact.created",
+    EmailConfirmed = "email.confirmed",
+    ContactTagged = "contact.tagged",
+    ContactUntagged = "contact.untagged",
+    ContactField_changed = "contact.field_changed",
+    AutomationEnrolled = "automation.enrolled",
+    AutomationCompleted = "automation.completed",
+    AutomationGoal_reached = "automation.goal_reached",
+    AutomationExited = "automation.exited",
+    TelegramBound = "telegram.bound",
+    SmsConfirmed = "sms.confirmed",
+    WhatsappConfirmed = "whatsapp.confirmed",
+    WhatsappNumber_changed = "whatsapp.number_changed",
+    WhatsappEngagement_tracking_granted = "whatsapp.engagement_tracking_granted",
+    WhatsappEngagement_tracking_denied = "whatsapp.engagement_tracking_denied",
+    EmailEngagement_tracking_granted = "email.engagement_tracking_granted",
+    EmailEngagement_tracking_denied = "email.engagement_tracking_denied",
+    SmsEngagement_tracking_granted = "sms.engagement_tracking_granted",
+    SmsEngagement_tracking_denied = "sms.engagement_tracking_denied",
+    TelegramEngagement_tracking_granted = "telegram.engagement_tracking_granted",
+    TelegramEngagement_tracking_denied = "telegram.engagement_tracking_denied",
+

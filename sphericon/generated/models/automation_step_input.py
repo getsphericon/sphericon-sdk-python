@@ -22,11 +22,12 @@ if TYPE_CHECKING:
     from .wait_for_event_step_input import WaitForEventStepInput
     from .wait_step_input import WaitStepInput
     from .wait_until_step_input import WaitUntilStepInput
+    from .whats_app_step_input import WhatsAppStepInput
 
 @dataclass
 class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, EnrollStepInput, HttpStepInput, NotifyStepInput, RecordOptOutStepInput, RemoveTagStepInput, SetFieldStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
+    Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, EnrollStepInput, HttpStepInput, NotifyStepInput, RecordOptOutStepInput, RemoveTagStepInput, SetFieldStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput, WhatsAppStepInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -63,6 +64,8 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
     wait_step_input: Optional[WaitStepInput] = None
     # Composed type representation for type WaitUntilStepInput
     wait_until_step_input: Optional[WaitUntilStepInput] = None
+    # Composed type representation for type WhatsAppStepInput
+    whats_app_step_input: Optional[WhatsAppStepInput] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AutomationStepInput:
@@ -143,6 +146,10 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .wait_until_step_input import WaitUntilStepInput
 
             result.wait_until_step_input = WaitUntilStepInput()
+        elif mapping_value and mapping_value.casefold() == "whatsapp".casefold():
+            from .whats_app_step_input import WhatsAppStepInput
+
+            result.whats_app_step_input = WhatsAppStepInput()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -166,6 +173,7 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
         from .wait_for_event_step_input import WaitForEventStepInput
         from .wait_step_input import WaitStepInput
         from .wait_until_step_input import WaitUntilStepInput
+        from .whats_app_step_input import WhatsAppStepInput
 
         if self.apply_tag_step_input:
             return self.apply_tag_step_input.get_field_deserializers()
@@ -199,6 +207,8 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             return self.wait_step_input.get_field_deserializers()
         if self.wait_until_step_input:
             return self.wait_until_step_input.get_field_deserializers()
+        if self.whats_app_step_input:
+            return self.whats_app_step_input.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -241,5 +251,7 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.wait_step_input)
         elif self.wait_until_step_input is not None:
             writer.write_object_value(None, self.wait_until_step_input)
+        elif self.whats_app_step_input is not None:
+            writer.write_object_value(None, self.whats_app_step_input)
     
 

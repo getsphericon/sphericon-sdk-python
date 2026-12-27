@@ -63,7 +63,9 @@ if TYPE_CHECKING:
     from .visitors.visitors_request_builder import VisitorsRequestBuilder
     from .webhooks.webhooks_request_builder import WebhooksRequestBuilder
     from .webhook_attempts.webhook_attempts_request_builder import WebhookAttemptsRequestBuilder
+    from .whatsapp_broadcasts.whatsapp_broadcasts_request_builder import WhatsappBroadcastsRequestBuilder
     from .workspace.workspace_request_builder import WorkspaceRequestBuilder
+    from .workspace_results.workspace_results_request_builder import WorkspaceResultsRequestBuilder
 
 class ApiClient(BaseRequestBuilder):
     """
@@ -515,6 +517,15 @@ class ApiClient(BaseRequestBuilder):
         return WebhooksRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def whatsapp_broadcasts(self) -> WhatsappBroadcastsRequestBuilder:
+        """
+        The whatsappBroadcasts property
+        """
+        from .whatsapp_broadcasts.whatsapp_broadcasts_request_builder import WhatsappBroadcastsRequestBuilder
+
+        return WhatsappBroadcastsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def workspace(self) -> WorkspaceRequestBuilder:
         """
         The workspace property
@@ -522,5 +533,14 @@ class ApiClient(BaseRequestBuilder):
         from .workspace.workspace_request_builder import WorkspaceRequestBuilder
 
         return WorkspaceRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def workspace_results(self) -> WorkspaceResultsRequestBuilder:
+        """
+        The workspaceResults property
+        """
+        from .workspace_results.workspace_results_request_builder import WorkspaceResultsRequestBuilder
+
+        return WorkspaceResultsRequestBuilder(self.request_adapter, self.path_parameters)
     
 

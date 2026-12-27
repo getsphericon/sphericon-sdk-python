@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .analytics_channel import AnalyticsChannel
     from .analytics_contacts import AnalyticsContacts
     from .analytics_days import AnalyticsDays
+    from .analytics_result import AnalyticsResult
     from .analytics_revenue import AnalyticsRevenue
 
 @dataclass
@@ -32,6 +33,8 @@ class AnalyticsOverviewResource(AdditionalDataHolder, BackedModel, Parsable):
     period: Optional[AnalyticsDays] = None
     # As many Report days just before it: each `previous`
     previous_period: Optional[AnalyticsDays] = None
+    # The Result asked for by `resultId`, else the first of the list; null while the list is empty
+    result: Optional[AnalyticsResult] = None
     # Revenue of the whole Workspace
     revenue: Optional[AnalyticsRevenue] = None
     
@@ -54,11 +57,13 @@ class AnalyticsOverviewResource(AdditionalDataHolder, BackedModel, Parsable):
         from .analytics_channel import AnalyticsChannel
         from .analytics_contacts import AnalyticsContacts
         from .analytics_days import AnalyticsDays
+        from .analytics_result import AnalyticsResult
         from .analytics_revenue import AnalyticsRevenue
 
         from .analytics_channel import AnalyticsChannel
         from .analytics_contacts import AnalyticsContacts
         from .analytics_days import AnalyticsDays
+        from .analytics_result import AnalyticsResult
         from .analytics_revenue import AnalyticsRevenue
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -67,6 +72,7 @@ class AnalyticsOverviewResource(AdditionalDataHolder, BackedModel, Parsable):
             "contacts": lambda n : setattr(self, 'contacts', n.get_object_value(AnalyticsContacts)),
             "period": lambda n : setattr(self, 'period', n.get_object_value(AnalyticsDays)),
             "previousPeriod": lambda n : setattr(self, 'previous_period', n.get_object_value(AnalyticsDays)),
+            "result": lambda n : setattr(self, 'result', n.get_object_value(AnalyticsResult)),
             "revenue": lambda n : setattr(self, 'revenue', n.get_object_value(AnalyticsRevenue)),
         }
         return fields
@@ -84,6 +90,7 @@ class AnalyticsOverviewResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("contacts", self.contacts)
         writer.write_object_value("period", self.period)
         writer.write_object_value("previousPeriod", self.previous_period)
+        writer.write_object_value("result", self.result)
         writer.write_object_value("revenue", self.revenue)
         writer.write_additional_data_value(self.additional_data)
     

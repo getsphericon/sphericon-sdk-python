@@ -1,0 +1,61 @@
+from __future__ import annotations
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from kiota_abstractions.serialization import Parsable, ParseNode, SerializationWriter
+from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
+from typing import Any, Optional, TYPE_CHECKING, Union
+
+if TYPE_CHECKING:
+    from .whats_app_media_kind import WhatsAppMediaKind
+
+@dataclass
+class WhatsAppHeaderMedia(BackedModel, Parsable):
+    """
+    The file of a template's media header
+    """
+    # Stores model information.
+    backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
+
+    # The kind of the file, as the template's header takes it
+    kind: Optional[WhatsAppMediaKind] = None
+    # A Liquid expression that renders to the file's https URL, which Meta downloads
+    url: Optional[str] = None
+    
+    @staticmethod
+    def create_from_discriminator_value(parse_node: ParseNode) -> WhatsAppHeaderMedia:
+        """
+        Creates a new instance of the appropriate class based on discriminator value
+        param parse_node: The parse node to use to read the discriminator value and create the object
+        Returns: WhatsAppHeaderMedia
+        """
+        if parse_node is None:
+            raise TypeError("parse_node cannot be null.")
+        return WhatsAppHeaderMedia()
+    
+    def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
+        """
+        The deserialization information for the current model
+        Returns: dict[str, Callable[[ParseNode], None]]
+        """
+        from .whats_app_media_kind import WhatsAppMediaKind
+
+        from .whats_app_media_kind import WhatsAppMediaKind
+
+        fields: dict[str, Callable[[Any], None]] = {
+            "kind": lambda n : setattr(self, 'kind', n.get_enum_value(WhatsAppMediaKind)),
+            "url": lambda n : setattr(self, 'url', n.get_str_value()),
+        }
+        return fields
+    
+    def serialize(self,writer: SerializationWriter) -> None:
+        """
+        Serializes information the current object
+        param writer: Serialization writer to use to serialize this model
+        Returns: None
+        """
+        if writer is None:
+            raise TypeError("writer cannot be null.")
+        writer.write_enum_value("kind", self.kind)
+        writer.write_str_value("url", self.url)
+    
+

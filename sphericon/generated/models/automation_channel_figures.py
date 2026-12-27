@@ -9,11 +9,12 @@ if TYPE_CHECKING:
     from .automation_email_figures import AutomationEmailFigures
     from .automation_sms_figures import AutomationSmsFigures
     from .automation_telegram_figures import AutomationTelegramFigures
+    from .automation_whats_app_figures import AutomationWhatsAppFigures
 
 @dataclass
 class AutomationChannelFigures(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AutomationEmailFigures, AutomationSmsFigures, AutomationTelegramFigures
+    Composed type wrapper for classes AutomationEmailFigures, AutomationSmsFigures, AutomationTelegramFigures, AutomationWhatsAppFigures
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -24,6 +25,8 @@ class AutomationChannelFigures(BackedModel, ComposedTypeWrapper, Parsable):
     automation_sms_figures: Optional[AutomationSmsFigures] = None
     # Composed type representation for type AutomationTelegramFigures
     automation_telegram_figures: Optional[AutomationTelegramFigures] = None
+    # Composed type representation for type AutomationWhatsAppFigures
+    automation_whats_app_figures: Optional[AutomationWhatsAppFigures] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AutomationChannelFigures:
@@ -52,6 +55,10 @@ class AutomationChannelFigures(BackedModel, ComposedTypeWrapper, Parsable):
             from .automation_telegram_figures import AutomationTelegramFigures
 
             result.automation_telegram_figures = AutomationTelegramFigures()
+        elif mapping_value and mapping_value.casefold() == "whatsapp".casefold():
+            from .automation_whats_app_figures import AutomationWhatsAppFigures
+
+            result.automation_whats_app_figures = AutomationWhatsAppFigures()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -62,6 +69,7 @@ class AutomationChannelFigures(BackedModel, ComposedTypeWrapper, Parsable):
         from .automation_email_figures import AutomationEmailFigures
         from .automation_sms_figures import AutomationSmsFigures
         from .automation_telegram_figures import AutomationTelegramFigures
+        from .automation_whats_app_figures import AutomationWhatsAppFigures
 
         if self.automation_email_figures:
             return self.automation_email_figures.get_field_deserializers()
@@ -69,6 +77,8 @@ class AutomationChannelFigures(BackedModel, ComposedTypeWrapper, Parsable):
             return self.automation_sms_figures.get_field_deserializers()
         if self.automation_telegram_figures:
             return self.automation_telegram_figures.get_field_deserializers()
+        if self.automation_whats_app_figures:
+            return self.automation_whats_app_figures.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -85,5 +95,7 @@ class AutomationChannelFigures(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.automation_sms_figures)
         elif self.automation_telegram_figures is not None:
             writer.write_object_value(None, self.automation_telegram_figures)
+        elif self.automation_whats_app_figures is not None:
+            writer.write_object_value(None, self.automation_whats_app_figures)
     
 

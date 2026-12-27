@@ -8,7 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .entity_id import EntityId
     from .opt_out_via import OptOutVia
-    from .telegram_opt_out_webhook_scope import TelegramOptOutWebhookScope
+    from .opt_out_webhook_scope import OptOutWebhookScope
     from .telegram_unsubscribed_webhook_data_email import TelegramUnsubscribedWebhookData_email
 
 @dataclass
@@ -32,7 +32,7 @@ class TelegramUnsubscribedWebhookData(AdditionalDataHolder, BackedModel, Parsabl
     # The integrationId property
     integration_id: Optional[EntityId] = None
     # The Sending source the Telegram user left. Chat and provider stops cover everything.
-    scope: Optional[TelegramOptOutWebhookScope] = None
+    scope: Optional[OptOutWebhookScope] = None
     # How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
     via: Optional[OptOutVia] = None
     
@@ -54,12 +54,12 @@ class TelegramUnsubscribedWebhookData(AdditionalDataHolder, BackedModel, Parsabl
         """
         from .entity_id import EntityId
         from .opt_out_via import OptOutVia
-        from .telegram_opt_out_webhook_scope import TelegramOptOutWebhookScope
+        from .opt_out_webhook_scope import OptOutWebhookScope
         from .telegram_unsubscribed_webhook_data_email import TelegramUnsubscribedWebhookData_email
 
         from .entity_id import EntityId
         from .opt_out_via import OptOutVia
-        from .telegram_opt_out_webhook_scope import TelegramOptOutWebhookScope
+        from .opt_out_webhook_scope import OptOutWebhookScope
         from .telegram_unsubscribed_webhook_data_email import TelegramUnsubscribedWebhookData_email
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -68,7 +68,7 @@ class TelegramUnsubscribedWebhookData(AdditionalDataHolder, BackedModel, Parsabl
             "contactId": lambda n : setattr(self, 'contact_id', n.get_str_value()),
             "email": lambda n : setattr(self, 'email', n.get_object_value(TelegramUnsubscribedWebhookData_email)),
             "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
-            "scope": lambda n : setattr(self, 'scope', n.get_object_value(TelegramOptOutWebhookScope)),
+            "scope": lambda n : setattr(self, 'scope', n.get_object_value(OptOutWebhookScope)),
             "via": lambda n : setattr(self, 'via', n.get_enum_value(OptOutVia)),
         }
         return fields

@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
     from ...models.update_integration_input import UpdateIntegrationInput
     from .key_rotations.key_rotations_request_builder import KeyRotationsRequestBuilder
+    from .whatsapp_templates.whatsapp_templates_request_builder import WhatsappTemplatesRequestBuilder
+    from .whatsapp_test_send.whatsapp_test_send_request_builder import WhatsappTestSendRequestBuilder
 
 class WithIntegrationItemRequestBuilder(BaseRequestBuilder):
     """
@@ -153,6 +155,24 @@ class WithIntegrationItemRequestBuilder(BaseRequestBuilder):
         from .key_rotations.key_rotations_request_builder import KeyRotationsRequestBuilder
 
         return KeyRotationsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def whatsapp_templates(self) -> WhatsappTemplatesRequestBuilder:
+        """
+        The whatsappTemplates property
+        """
+        from .whatsapp_templates.whatsapp_templates_request_builder import WhatsappTemplatesRequestBuilder
+
+        return WhatsappTemplatesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def whatsapp_test_send(self) -> WhatsappTestSendRequestBuilder:
+        """
+        The whatsappTestSend property
+        """
+        from .whatsapp_test_send.whatsapp_test_send_request_builder import WhatsappTestSendRequestBuilder
+
+        return WhatsappTestSendRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class WithIntegrationItemRequestBuilderDeleteRequestConfiguration(RequestConfiguration[QueryParameters]):

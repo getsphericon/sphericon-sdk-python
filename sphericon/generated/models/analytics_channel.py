@@ -9,11 +9,12 @@ if TYPE_CHECKING:
     from .analytics_email_row import AnalyticsEmailRow
     from .analytics_sms_row import AnalyticsSmsRow
     from .analytics_telegram_row import AnalyticsTelegramRow
+    from .analytics_whats_app_row import AnalyticsWhatsAppRow
 
 @dataclass
 class AnalyticsChannel(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AnalyticsEmailRow, AnalyticsSmsRow, AnalyticsTelegramRow
+    Composed type wrapper for classes AnalyticsEmailRow, AnalyticsSmsRow, AnalyticsTelegramRow, AnalyticsWhatsAppRow
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -24,6 +25,8 @@ class AnalyticsChannel(BackedModel, ComposedTypeWrapper, Parsable):
     analytics_sms_row: Optional[AnalyticsSmsRow] = None
     # Composed type representation for type AnalyticsTelegramRow
     analytics_telegram_row: Optional[AnalyticsTelegramRow] = None
+    # Composed type representation for type AnalyticsWhatsAppRow
+    analytics_whats_app_row: Optional[AnalyticsWhatsAppRow] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AnalyticsChannel:
@@ -52,6 +55,10 @@ class AnalyticsChannel(BackedModel, ComposedTypeWrapper, Parsable):
             from .analytics_telegram_row import AnalyticsTelegramRow
 
             result.analytics_telegram_row = AnalyticsTelegramRow()
+        elif mapping_value and mapping_value.casefold() == "whatsapp".casefold():
+            from .analytics_whats_app_row import AnalyticsWhatsAppRow
+
+            result.analytics_whats_app_row = AnalyticsWhatsAppRow()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -62,6 +69,7 @@ class AnalyticsChannel(BackedModel, ComposedTypeWrapper, Parsable):
         from .analytics_email_row import AnalyticsEmailRow
         from .analytics_sms_row import AnalyticsSmsRow
         from .analytics_telegram_row import AnalyticsTelegramRow
+        from .analytics_whats_app_row import AnalyticsWhatsAppRow
 
         if self.analytics_email_row:
             return self.analytics_email_row.get_field_deserializers()
@@ -69,6 +77,8 @@ class AnalyticsChannel(BackedModel, ComposedTypeWrapper, Parsable):
             return self.analytics_sms_row.get_field_deserializers()
         if self.analytics_telegram_row:
             return self.analytics_telegram_row.get_field_deserializers()
+        if self.analytics_whats_app_row:
+            return self.analytics_whats_app_row.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -85,5 +95,7 @@ class AnalyticsChannel(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.analytics_sms_row)
         elif self.analytics_telegram_row is not None:
             writer.write_object_value(None, self.analytics_telegram_row)
+        elif self.analytics_whats_app_row is not None:
+            writer.write_object_value(None, self.analytics_whats_app_row)
     
 

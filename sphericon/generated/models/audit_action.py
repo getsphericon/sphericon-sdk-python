@@ -145,4 +145,7 @@ class AuditAction(str, Enum):
     Webhook_endpointCreate = "webhook_endpoint.create",
     Webhook_endpointUpdate = "webhook_endpoint.update",
     Webhook_endpointDelete = "webhook_endpoint.delete",
+    Workspace_resultCreate = "workspace_result.create",
+    Workspace_resultUpdate = "workspace_result.update",
+    Workspace_resultDelete = "workspace_result.delete",
 

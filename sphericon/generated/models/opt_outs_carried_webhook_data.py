@@ -30,7 +30,7 @@ class OptOutsCarriedWebhookData(AdditionalDataHolder, BackedModel, Parsable):
     email: Optional[OptOutsCarriedWebhookData_email] = None
     # The observedAt property
     observed_at: Optional[datetime.datetime] = None
-    # The Contact's new number, on sms
+    # The Contact's new number, on sms and whatsapp
     phone: Optional[OptOutsCarriedWebhookData_phone] = None
     # The Sending sources whose Unsubscribes were carried to the new destination
     sources: Optional[list[CarriedSourceWebhookData]] = None

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .inbound_resource import InboundResource
     from .integration_channel import IntegrationChannel
     from .integration_config import IntegrationConfig
+    from .integration_resource_throughput_per_second import IntegrationResource_throughputPerSecond
     from .sender_warning import SenderWarning
     from .timestamp import Timestamp
 
@@ -52,6 +53,10 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     provider: Optional[str] = None
     # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. A provider's reading of the integration (its quota, standing and refusal) does not move it
     revision: Optional[int] = None
+    # Why the Provider holds this sender alone (ADR 0403): `provider_refused` for a blocked number or account of it, its payment, or a number not connected, until the Integration is saved again; null when nothing does. A refusal of the whole account is `connectionHold`.
+    sender_hold: Optional[HoldReason] = None
+    # The messages a second the Provider takes through this sender, its own Provider limit under its Connection's (ADR 0403), as the Provider reports it; null when it reports none. Nobody sets it by hand.
+    throughput_per_second: Optional[IntegrationResource_throughputPerSecond] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
     # What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is.
@@ -77,6 +82,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         from .inbound_resource import InboundResource
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
+        from .integration_resource_throughput_per_second import IntegrationResource_throughputPerSecond
         from .sender_warning import SenderWarning
         from .timestamp import Timestamp
 
@@ -84,6 +90,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         from .inbound_resource import InboundResource
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
+        from .integration_resource_throughput_per_second import IntegrationResource_throughputPerSecond
         from .sender_warning import SenderWarning
         from .timestamp import Timestamp
 
@@ -102,6 +109,8 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "provider": lambda n : setattr(self, 'provider', n.get_str_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
+            "senderHold": lambda n : setattr(self, 'sender_hold', n.get_enum_value(HoldReason)),
+            "throughputPerSecond": lambda n : setattr(self, 'throughput_per_second', n.get_object_value(IntegrationResource_throughputPerSecond)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
             "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_object_values(SenderWarning)),
         }
@@ -129,6 +138,8 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("name", self.name)
         writer.write_str_value("provider", self.provider)
         writer.write_int_value("revision", self.revision)
+        writer.write_enum_value("senderHold", self.sender_hold)
+        writer.write_object_value("throughputPerSecond", self.throughput_per_second)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_collection_of_object_values("warnings", self.warnings)
         writer.write_additional_data_value(self.additional_data)
