@@ -14,7 +14,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ....models.contact_message_page import ContactMessagePage
+    from ....models.message_page import MessagePage
     from ....models.problem_details import ProblemDetails
 
 class MessagesRequestBuilder(BaseRequestBuilder):
@@ -30,11 +30,11 @@ class MessagesRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/contacts/{contactId}/messages{?page,pageSize}", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[MessagesRequestBuilderGetQueryParameters]] = None) -> Optional[ContactMessagePage]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[MessagesRequestBuilderGetQueryParameters]] = None) -> Optional[MessagePage]:
         """
         List the messages of a Contact, newest first: what was sent, and what was skipped or failed andwhy. A message exists once a send was decided for the Contact. One missing here was neverdecided: the Contact was not in the Broadcast's audience, or the send still waits.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[ContactMessagePage]
+        Returns: Optional[MessagePage]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -47,9 +47,9 @@ class MessagesRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ....models.contact_message_page import ContactMessagePage
+        from ....models.message_page import MessagePage
 
-        return await self.request_adapter.send_async(request_info, ContactMessagePage, error_mapping)
+        return await self.request_adapter.send_async(request_info, MessagePage, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[MessagesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """

@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from .client_event_id import ClientEventId
     from .email_address import EmailAddress
     from .event_input_phone import EventInput_phone
+    from .event_input_subject_id import EventInput_subjectId
     from .json_object import JsonObject
     from .timestamp import Timestamp
 
@@ -24,16 +25,16 @@ class EventInput(BackedModel, Parsable):
     action: Optional[str] = None
     # Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by originating system, store and order_id. An Order Refunded with arefund_id also matches that refund within its order, even without a clientEventId. An order is cancelledonce: a further Order Cancelled of it is a repeat, whatever its time. A repeatedfinancial identity must agree on the Order, action, amount, currency, any refund_id and,when both send a products list, the products (a repeat without products agrees with any).An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.
     client_event_id: Optional[ClientEventId] = None
-    # Email address associated with the event
+    # Email address of the person
     email: Optional[EmailAddress] = None
     # Event occurrence timestamp
     occurred_at: Optional[Timestamp] = None
-    # Phone number associated with the event
+    # Phone number of the person, in the international form: `+14155550100`
     phone: Optional[EventInput_phone] = None
     # Event properties. Supply both `order_system` and `order_store` as stable external textidentifiers on order events when the Workspace receives orders from several stores.Forwarded copies of the same order must use the same identifiers. The Workspace'sauthoritative feed, when set for that origin, determines which copies are recorded.
     properties: Optional[JsonObject] = None
-    # Canonical subject identifier
-    subject_id: Optional[str] = None
+    # Your own id of the person. An Event names its Contact by `subjectId`, `email` or `phone`, atleast one of them; with several, the first that names a Contact wins, in that order
+    subject_id: Optional[EventInput_subjectId] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> EventInput:
@@ -54,12 +55,14 @@ class EventInput(BackedModel, Parsable):
         from .client_event_id import ClientEventId
         from .email_address import EmailAddress
         from .event_input_phone import EventInput_phone
+        from .event_input_subject_id import EventInput_subjectId
         from .json_object import JsonObject
         from .timestamp import Timestamp
 
         from .client_event_id import ClientEventId
         from .email_address import EmailAddress
         from .event_input_phone import EventInput_phone
+        from .event_input_subject_id import EventInput_subjectId
         from .json_object import JsonObject
         from .timestamp import Timestamp
 
@@ -70,7 +73,7 @@ class EventInput(BackedModel, Parsable):
             "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_object_value(Timestamp)),
             "phone": lambda n : setattr(self, 'phone', n.get_object_value(EventInput_phone)),
             "properties": lambda n : setattr(self, 'properties', n.get_object_value(JsonObject)),
-            "subjectId": lambda n : setattr(self, 'subject_id', n.get_str_value()),
+            "subjectId": lambda n : setattr(self, 'subject_id', n.get_object_value(EventInput_subjectId)),
         }
         return fields
     
@@ -88,6 +91,6 @@ class EventInput(BackedModel, Parsable):
         writer.write_object_value("occurredAt", self.occurred_at)
         writer.write_object_value("phone", self.phone)
         writer.write_object_value("properties", self.properties)
-        writer.write_str_value("subjectId", self.subject_id)
+        writer.write_object_value("subjectId", self.subject_id)
     
 

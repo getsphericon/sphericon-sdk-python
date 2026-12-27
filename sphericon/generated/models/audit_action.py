@@ -47,6 +47,7 @@ class AuditAction(str, Enum):
     WorkspaceControl_group_change = "workspace.control_group_change",
     ContactImport = "contact.import",
     SegmentErasure = "segment.erasure",
+    ContactErasure = "contact.erasure",
     ContactExport = "contact.export",
     UnsubscribeLift = "unsubscribe.lift",
     Audit_logExport = "audit_log.export",

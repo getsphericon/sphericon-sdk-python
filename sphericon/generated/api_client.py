@@ -38,6 +38,7 @@ if TYPE_CHECKING:
     from .enrollments.enrollments_request_builder import EnrollmentsRequestBuilder
     from .events.events_request_builder import EventsRequestBuilder
     from .http_step_previews.http_step_previews_request_builder import HttpStepPreviewsRequestBuilder
+    from .images.images_request_builder import ImagesRequestBuilder
     from .initial_tokens.initial_tokens_request_builder import InitialTokensRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .me.me_request_builder import MeRequestBuilder
@@ -287,6 +288,15 @@ class ApiClient(BaseRequestBuilder):
         from .http_step_previews.http_step_previews_request_builder import HttpStepPreviewsRequestBuilder
 
         return HttpStepPreviewsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def images(self) -> ImagesRequestBuilder:
+        """
+        The images property
+        """
+        from .images.images_request_builder import ImagesRequestBuilder
+
+        return ImagesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def initial_tokens(self) -> InitialTokensRequestBuilder:

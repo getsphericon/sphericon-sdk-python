@@ -1,4 +1,5 @@
 from __future__ import annotations
+import datetime
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from kiota_abstractions.base_request_builder import BaseRequestBuilder
@@ -33,7 +34,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/contacts{?page,pageSize}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/contacts{?createdAfter,page,pageSize,segmentId,tag,updatedAfter}", path_parameters)
     
     def by_contact_id(self,contact_id: str) -> WithContactItemRequestBuilder:
         """
@@ -161,17 +162,37 @@ class ContactsRequestBuilder(BaseRequestBuilder):
             """
             if original_name is None:
                 raise TypeError("original_name cannot be null.")
+            if original_name == "created_after":
+                return "createdAfter"
             if original_name == "page_size":
                 return "pageSize"
+            if original_name == "segment_id":
+                return "segmentId"
+            if original_name == "updated_after":
+                return "updatedAfter"
             if original_name == "page":
                 return "page"
+            if original_name == "tag":
+                return "tag"
             return original_name
         
+        # Only the Contacts created at or after this time
+        created_after: Optional[datetime.datetime] = None
+
         # The number of the page, from 1: 1 when absent. A page past the last one is empty
         page: Optional[int] = None
 
         # Most items on the page: 25 when absent, at most 100; a larger size is refused
         page_size: Optional[int] = None
+
+        # Only the Contacts this Segment matches now, for a token that has `segments:read` too. An unknown Segment answers 404
+        segment_id: Optional[str] = None
+
+        # Only the Contacts that carry the Tag of this name, whatever its case
+        tag: Optional[str] = None
+
+        # Only the Contacts whose `updatedAt` is at or after this time
+        updated_after: Optional[datetime.datetime] = None
 
     
     @dataclass

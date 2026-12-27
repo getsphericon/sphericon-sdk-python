@@ -23,9 +23,9 @@ class SegmentUse(AdditionalDataHolder, BackedModel, Parsable):
     channel: Optional[BroadcastChannel] = None
     # The id of the broadcast or on-site form, by its kind
     id: Optional[str] = None
-    # What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
+    # What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use
     kind: Optional[UsedByKind] = None
-    # The name of the broadcast or on-site form
+    # The name of the broadcast or on-site form; for an ad audience, the name of its connection
     name: Optional[str] = None
     # The number of the segment version the use pinned
     segment_version: Optional[int] = None

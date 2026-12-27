@@ -1,4 +1,5 @@
 from __future__ import annotations
+import datetime
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from kiota_abstractions.base_request_builder import BaseRequestBuilder
@@ -33,7 +34,7 @@ class EventsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/events{?action,automationId,broadcastId,contactId,includeMachine,page,pageSize}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/events{?action,automationId,broadcastId,contactId,createdAfter,createdBefore,includeMachine,page,pageSize}", path_parameters)
     
     def by_event_id(self,event_id: str) -> WithEventItemRequestBuilder:
         """
@@ -72,7 +73,7 @@ class EventsRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: RecordEventsInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[RecordEventsResult]:
         """
-        Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.The Events are written as the HTTP API Data source. A Contact an Event creates is a claimwithout consent: it is not a confirmation of a subscription. The consent a customer collectedis recorded only through `POST /confirmations`.
+        Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.An Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact thatholds one of them and changes nothing on it. A live Event of a person the Workspace does notknow creates the Contact with the keys the Event carries; it fails when its only key is an emailaddress at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create noContact: those of an unknown person are recorded without one and are not linked later, so loadthe Contacts first, through `POST /contacts/batch`.The Events are written as the HTTP API Data source. A Contact an Event creates is a claimwithout consent: it is not a confirmation of a subscription, and it gets no marketing emailuntil a consent is recorded. Record the consent you collected through `POST /confirmations`, orwith the Contact in `POST /contacts/batch`.
         param body: Request body for recording events
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[RecordEventsResult]
@@ -107,7 +108,7 @@ class EventsRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: RecordEventsInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.The Events are written as the HTTP API Data source. A Contact an Event creates is a claimwithout consent: it is not a confirmation of a subscription. The consent a customer collectedis recorded only through `POST /confirmations`.
+        Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.An Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact thatholds one of them and changes nothing on it. A live Event of a person the Workspace does notknow creates the Contact with the keys the Event carries; it fails when its only key is an emailaddress at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create noContact: those of an unknown person are recorded without one and are not linked later, so loadthe Contacts first, through `POST /contacts/batch`.The Events are written as the HTTP API Data source. A Contact an Event creates is a claimwithout consent: it is not a confirmation of a subscription, and it gets no marketing emailuntil a consent is recorded. Record the consent you collected through `POST /confirmations`, orwith the Contact in `POST /contacts/batch`.
         param body: Request body for recording events
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -167,6 +168,10 @@ class EventsRequestBuilder(BaseRequestBuilder):
                 return "broadcastId"
             if original_name == "contact_id":
                 return "contactId"
+            if original_name == "created_after":
+                return "createdAfter"
+            if original_name == "created_before":
+                return "createdBefore"
             if original_name == "include_machine":
                 return "includeMachine"
             if original_name == "page_size":
@@ -188,6 +193,12 @@ class EventsRequestBuilder(BaseRequestBuilder):
 
         # Only the Events linked to this Contact
         contact_id: Optional[str] = None
+
+        # Only the Events recorded at or after this time (`createdAt`, not when they happened)
+        created_after: Optional[datetime.datetime] = None
+
+        # Only the Events recorded strictly before this time (`createdAt`, not when they happened)
+        created_before: Optional[datetime.datetime] = None
 
         # true lists the opens and clicks made by software too; the default leaves them out
         include_machine: Optional[bool] = None

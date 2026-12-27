@@ -42,7 +42,7 @@ class UpsertContactInput(BackedModel, Parsable):
     email: Optional[EmailAddress] = None
     # The evidence of the email consent the contact's address gave outside sphericon: records an`imported` email confirmation for the address, as `POST /confirmations` does, which a workspacerequiring confirmed opt-in needs to mail it. It lifts no opt-out, and a confirmation alreadystanding that is stronger stays. An item with it and no email fails
     email_consent: Optional[ImportedConsentEvidence] = None
-    # The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as`imported`, as `POST /engagement-tracking-consents` does. An item with consent for its emailand no email fails, and so does one with consent for its phone and no phone
+    # The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as`imported`, as `POST /engagement-tracking-grants` does. An item with consent for its emailand no email fails, and so does one with consent for its phone and no phone
     engagement_tracking: Optional[ContactEngagementTrackingInput] = None
     # First name
     first_name: Optional[ContactName] = None

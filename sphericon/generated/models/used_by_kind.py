@@ -8,4 +8,5 @@ class UsedByKind(str, Enum):
     Rule = "rule",
     Enrollment = "enrollment",
     OnsiteForm = "onsiteForm",
+    AdAudience = "adAudience",
 
