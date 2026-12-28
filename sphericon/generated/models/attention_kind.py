@@ -15,6 +15,7 @@ class AttentionKind(str, Enum):
     SendCapSpent = "sendCapSpent",
     ProviderLimitSpent = "providerLimitSpent",
     ScheduledBroadcastOverSendCap = "scheduledBroadcastOverSendCap",
+    ScheduledBroadcastOverProviderLimit = "scheduledBroadcastOverProviderLimit",
     ConnectionProviderProbation = "connectionProviderProbation",
     ConnectionProviderSandbox = "connectionProviderSandbox",
     EnrollmentsFailed = "enrollmentsFailed",

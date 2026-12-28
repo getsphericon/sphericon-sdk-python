@@ -32,7 +32,7 @@ class ControlGroupReportRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ControlGroupReport]:
         """
-        Read the Control group report (ADR 0163): per period, the Contacts held back from everymarketing message and the rest, their net revenue per Contact, the share of them that orderedand their Orders per Contact, with each difference (the rest's minus the Control group's) andits 95% confidence interval. Use it, not credited revenue, to tell what the marketing adds: acredited Order may have come anyway. Empty while the Control group was never on; only a personturns it on, resets it or changes its share, in the console.
+        Read the Control group report (ADR 0163): per period, the Contacts held back from everymarketing message and the rest, their net revenue per Contact, the share of them that ordered,their Orders per Contact and, per Result of the Results list, the share of them with it, witheach difference (the rest's minus the Control group's) and its 95% confidence interval. Use it,not credited figures, to tell what the marketing adds: a credited Order or Result may have comeanyway. Empty while the Control group was never on; only a personturns it on, resets it or changes its share, in the console.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[ControlGroupReport]
         """
@@ -53,7 +53,7 @@ class ControlGroupReportRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Read the Control group report (ADR 0163): per period, the Contacts held back from everymarketing message and the rest, their net revenue per Contact, the share of them that orderedand their Orders per Contact, with each difference (the rest's minus the Control group's) andits 95% confidence interval. Use it, not credited revenue, to tell what the marketing adds: acredited Order may have come anyway. Empty while the Control group was never on; only a personturns it on, resets it or changes its share, in the console.
+        Read the Control group report (ADR 0163): per period, the Contacts held back from everymarketing message and the rest, their net revenue per Contact, the share of them that ordered,their Orders per Contact and, per Result of the Results list, the share of them with it, witheach difference (the rest's minus the Control group's) and its 95% confidence interval. Use it,not credited figures, to tell what the marketing adds: a credited Order or Result may have comeanyway. Empty while the Control group was never on; only a personturns it on, resets it or changes its share, in the console.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

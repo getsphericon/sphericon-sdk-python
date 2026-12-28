@@ -1,4 +1,5 @@
 from __future__ import annotations
+import datetime
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from kiota_abstractions.base_request_builder import BaseRequestBuilder
@@ -28,9 +29,9 @@ class ReviewRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/whatsapp-broadcasts/{broadcastId}/review", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/whatsapp-broadcasts/{broadcastId}/review{?at}", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastReview]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[ReviewRequestBuilderGetQueryParameters]] = None) -> Optional[BroadcastReview]:
         """
         Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
@@ -51,7 +52,7 @@ class ReviewRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, BroadcastReview, error_mapping)
     
-    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ReviewRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
         Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
@@ -73,7 +74,16 @@ class ReviewRequestBuilder(BaseRequestBuilder):
         return ReviewRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class ReviewRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class ReviewRequestBuilderGetQueryParameters():
+        """
+        Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
+        """
+        # The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its date and time come at the offset +14:00
+        at: Optional[datetime.datetime] = None
+
+    
+    @dataclass
+    class ReviewRequestBuilderGetRequestConfiguration(RequestConfiguration[ReviewRequestBuilderGetQueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

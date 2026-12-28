@@ -5,5 +5,6 @@ class ConnectionCheckIssue(str, Enum):
     InvalidCredentials = "invalidCredentials",
     PermissionDenied = "permissionDenied",
     SetupRequired = "setupRequired",
+    RequestRefused = "requestRefused",
     TemporarilyUnavailable = "temporarilyUnavailable",
 

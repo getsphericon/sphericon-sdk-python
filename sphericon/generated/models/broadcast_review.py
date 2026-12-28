@@ -35,7 +35,7 @@ class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
     segment_author: Optional[Author] = None
     # The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen
     segment_version: Optional[int] = None
-    # Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
+    # Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit
     warnings: Optional[list[ReviewWarning]] = None
     
     @staticmethod

@@ -5,7 +5,7 @@ class SkippedReason(str, Enum):
     Unsubscribed_everything = "unsubscribed_everything",
     Unsubscribed_source = "unsubscribed_source",
     Control_group = "control_group",
-    Unconfirmed = "unconfirmed",
+    No_confirmation = "no_confirmation",
     No_destination = "no_destination",
     Contact_erased = "contact_erased",
     No_local_time = "no_local_time",

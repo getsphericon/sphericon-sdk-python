@@ -9,7 +9,7 @@ from uuid import UUID
 @dataclass
 class ComparedPath(AdditionalDataHolder, BackedModel, Parsable):
     """
-    One side of a comparison: a path, its counted samples, how many of them succeeded and thefigure's value over them
+    One side of a comparison: a path, its counted samples, how many of them succeeded and thefigure's value over them. For a Result the samples are the counted enrollments and the successesthose with the Result
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -20,7 +20,7 @@ class ComparedPath(AdditionalDataHolder, BackedModel, Parsable):
     count: Optional[int] = None
     # The path's id, the same in every version that has it
     path_id: Optional[UUID] = None
-    # Samples that succeeded: conversions, clicked messages or credited orders
+    # Samples that succeeded: conversions, enrollments with the Result, clicked messages or creditedorders
     successes: Optional[int] = None
     # The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD)
     value: Optional[float] = None

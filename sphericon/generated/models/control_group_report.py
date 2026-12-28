@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 @dataclass
 class ControlGroupReport(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The Control group report (ADR 0163): every period, the one that runs first, then the earlierones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:the comparison measures what the marketing adds beyond the Orders that would come anyway.
+    The Control group report (ADR 0163): every period, the one that runs first, then the earlierones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:the comparison measures what the marketing adds beyond the Orders and Results that would comeanyway. No figure is called significant.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

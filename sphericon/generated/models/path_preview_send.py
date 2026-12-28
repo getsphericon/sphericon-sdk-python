@@ -9,6 +9,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .deferral_cause import DeferralCause
     from .hold_reason import HoldReason
+    from .path_preview_whats_app import PathPreviewWhatsApp
     from .preview_message_button import PreviewMessageButton
     from .preview_send_verdict import PreviewSendVerdict
     from .skipped_reason import SkippedReason
@@ -29,7 +30,7 @@ class PathPreviewSend(AdditionalDataHolder, BackedModel, Parsable):
     deferral_cause: Optional[DeferralCause] = None
     # The deferredUntil property
     deferred_until: Optional[datetime.datetime] = None
-    # Why the send would be held: its Sending setup is not ready.
+    # Why the send would be held: its Sending setup is not ready, or its WhatsApp template cannot be sent.
     hold_reason: Optional[HoldReason] = None
     # The html property
     html: Optional[str] = None
@@ -45,6 +46,8 @@ class PathPreviewSend(AdditionalDataHolder, BackedModel, Parsable):
     text: Optional[str] = None
     # The verdict property
     verdict: Optional[PreviewSendVerdict] = None
+    # The WhatsApp template message a send Step would send: the values rendered for the Contact. Meta keeps the template's text, which the Integration's template list reads.
+    whatsapp: Optional[PathPreviewWhatsApp] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> PathPreviewSend:
@@ -64,12 +67,14 @@ class PathPreviewSend(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .deferral_cause import DeferralCause
         from .hold_reason import HoldReason
+        from .path_preview_whats_app import PathPreviewWhatsApp
         from .preview_message_button import PreviewMessageButton
         from .preview_send_verdict import PreviewSendVerdict
         from .skipped_reason import SkippedReason
 
         from .deferral_cause import DeferralCause
         from .hold_reason import HoldReason
+        from .path_preview_whats_app import PathPreviewWhatsApp
         from .preview_message_button import PreviewMessageButton
         from .preview_send_verdict import PreviewSendVerdict
         from .skipped_reason import SkippedReason
@@ -86,6 +91,7 @@ class PathPreviewSend(AdditionalDataHolder, BackedModel, Parsable):
             "subject": lambda n : setattr(self, 'subject', n.get_str_value()),
             "text": lambda n : setattr(self, 'text', n.get_str_value()),
             "verdict": lambda n : setattr(self, 'verdict', n.get_enum_value(PreviewSendVerdict)),
+            "whatsapp": lambda n : setattr(self, 'whatsapp', n.get_object_value(PathPreviewWhatsApp)),
         }
         return fields
     
@@ -108,6 +114,7 @@ class PathPreviewSend(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("subject", self.subject)
         writer.write_str_value("text", self.text)
         writer.write_enum_value("verdict", self.verdict)
+        writer.write_object_value("whatsapp", self.whatsapp)
         writer.write_additional_data_value(self.additional_data)
     
 

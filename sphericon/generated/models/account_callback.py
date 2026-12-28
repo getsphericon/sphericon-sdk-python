@@ -18,7 +18,7 @@ class AccountCallback(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+    # How the callbacks of an SMS or a WhatsApp sender reach the Integration's hook (ADR 0308).
     setup: Optional[CallbackSetup] = None
     # The address to paste into the Provider; present only while `setup` is `manual`.
     url: Optional[str] = None

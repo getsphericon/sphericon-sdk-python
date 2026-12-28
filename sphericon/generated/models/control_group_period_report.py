@@ -8,13 +8,14 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .control_group_comparison import ControlGroupComparison
+    from .control_group_result_comparison import ControlGroupResultComparison
     from .currency_code import CurrencyCode
     from .timestamp import Timestamp
 
 @dataclass
 class ControlGroupPeriodReport(AdditionalDataHolder, BackedModel, Parsable):
     """
-    One period of the Control group, from when it was set until it was reset or turned off (nullwhile it runs): the Contacts of each side and their Orders over the period, read from the OrderMovements and never stored. A Contact counts on its side from its creation, as long as it wascreated before the period ended.
+    One period of the Control group, from when it was set until it was reset or turned off (nullwhile it runs): the Contacts of each side, their Orders over the period, read from the OrderMovements, and their Results, read from the Events; nothing of it is stored. A Contact counts on its side from its creation, as long as it wascreated before the period ended.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -33,6 +34,8 @@ class ControlGroupPeriodReport(AdditionalDataHolder, BackedModel, Parsable):
     reporting_currency: Optional[CurrencyCode] = None
     # Every other Contact
     rest_contacts: Optional[int] = None
+    # Every Result of the Workspace's Results list, in the list's order; empty while the list is
+    results: Optional[list[ControlGroupResultComparison]] = None
     # Net revenue per Contact of the Orders' Movements in the period, in the main unit of theReporting currency (dollars for USD); Orders in another currency count nowhere
     revenue_per_contact: Optional[ControlGroupComparison] = None
     # The percentage of the Contacts it held back
@@ -57,10 +60,12 @@ class ControlGroupPeriodReport(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .control_group_comparison import ControlGroupComparison
+        from .control_group_result_comparison import ControlGroupResultComparison
         from .currency_code import CurrencyCode
         from .timestamp import Timestamp
 
         from .control_group_comparison import ControlGroupComparison
+        from .control_group_result_comparison import ControlGroupResultComparison
         from .currency_code import CurrencyCode
         from .timestamp import Timestamp
 
@@ -71,6 +76,7 @@ class ControlGroupPeriodReport(AdditionalDataHolder, BackedModel, Parsable):
             "ordersPerContact": lambda n : setattr(self, 'orders_per_contact', n.get_object_value(ControlGroupComparison)),
             "reportingCurrency": lambda n : setattr(self, 'reporting_currency', n.get_object_value(CurrencyCode)),
             "restContacts": lambda n : setattr(self, 'rest_contacts', n.get_int_value()),
+            "results": lambda n : setattr(self, 'results', n.get_collection_of_object_values(ControlGroupResultComparison)),
             "revenuePerContact": lambda n : setattr(self, 'revenue_per_contact', n.get_object_value(ControlGroupComparison)),
             "share": lambda n : setattr(self, 'share', n.get_int_value()),
             "startedAt": lambda n : setattr(self, 'started_at', n.get_datetime_value()),
@@ -91,6 +97,7 @@ class ControlGroupPeriodReport(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("ordersPerContact", self.orders_per_contact)
         writer.write_object_value("reportingCurrency", self.reporting_currency)
         writer.write_int_value("restContacts", self.rest_contacts)
+        writer.write_collection_of_object_values("results", self.results)
         writer.write_object_value("revenuePerContact", self.revenue_per_contact)
         writer.write_int_value("share", self.share)
         writer.write_datetime_value("startedAt", self.started_at)

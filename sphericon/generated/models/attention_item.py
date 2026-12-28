@@ -1,4 +1,5 @@
 from __future__ import annotations
+import datetime
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, ParseNode, SerializationWriter
@@ -13,6 +14,7 @@ if TYPE_CHECKING:
     from .attention_item_status_code import AttentionItem_statusCode
     from .attention_kind import AttentionKind
     from .attention_object import AttentionObject
+    from .attention_provider_limit import AttentionProviderLimit
     from .attention_severity import AttentionSeverity
     from .hold_reason import HoldReason
     from .mailbox_provider import MailboxProvider
@@ -36,8 +38,10 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
     bounces: Optional[AttentionBounces] = None
     # The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
     content_refusals: Optional[AttentionContentRefusals] = None
-    # How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
+    # How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` or `scheduledBroadcastOverProviderLimit` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
     count: Optional[int] = None
+    # When the limits are expected to have let the Broadcast out, set on a `scheduledBroadcastOverSendCap` and a `scheduledBroadcastOverProviderLimit` item only: the same estimate as the Broadcast's progress once it is sending.
+    estimated_completion_at: Optional[datetime.datetime] = None
     # The reason a broadcast is held or an automation cannot send.
     hold_reason: Optional[HoldReason] = None
     # What a Needs attention item is about
@@ -46,6 +50,8 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
     mailbox_provider: Optional[MailboxProvider] = None
     # The affected object, null when the console's item has no individual object.
     object: Optional[AttentionObject] = None
+    # The Connection and what its Provider limit lets out, set on a `scheduledBroadcastOverProviderLimit` item only.
+    provider_limit: Optional[AttentionProviderLimit] = None
     # What happens to sending now; the list orders items by it, most urgent first. A closed set:`blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or atrisk) and `notice` (sending is not hurt now: something failed or switched itself off).
     severity: Optional[AttentionSeverity] = None
     # When the problem began, when known.
@@ -84,6 +90,7 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         from .attention_item_status_code import AttentionItem_statusCode
         from .attention_kind import AttentionKind
         from .attention_object import AttentionObject
+        from .attention_provider_limit import AttentionProviderLimit
         from .attention_severity import AttentionSeverity
         from .hold_reason import HoldReason
         from .mailbox_provider import MailboxProvider
@@ -96,6 +103,7 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         from .attention_item_status_code import AttentionItem_statusCode
         from .attention_kind import AttentionKind
         from .attention_object import AttentionObject
+        from .attention_provider_limit import AttentionProviderLimit
         from .attention_severity import AttentionSeverity
         from .hold_reason import HoldReason
         from .mailbox_provider import MailboxProvider
@@ -107,10 +115,12 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
             "bounces": lambda n : setattr(self, 'bounces', n.get_object_value(AttentionBounces)),
             "contentRefusals": lambda n : setattr(self, 'content_refusals', n.get_object_value(AttentionContentRefusals)),
             "count": lambda n : setattr(self, 'count', n.get_int_value()),
+            "estimatedCompletionAt": lambda n : setattr(self, 'estimated_completion_at', n.get_datetime_value()),
             "holdReason": lambda n : setattr(self, 'hold_reason', n.get_enum_value(HoldReason)),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(AttentionKind)),
             "mailboxProvider": lambda n : setattr(self, 'mailbox_provider', n.get_enum_value(MailboxProvider)),
             "object": lambda n : setattr(self, 'object', n.get_object_value(AttentionObject)),
+            "providerLimit": lambda n : setattr(self, 'provider_limit', n.get_object_value(AttentionProviderLimit)),
             "severity": lambda n : setattr(self, 'severity', n.get_enum_value(AttentionSeverity)),
             "since": lambda n : setattr(self, 'since', n.get_object_value(Timestamp)),
             "statusCode": lambda n : setattr(self, 'status_code', n.get_object_value(AttentionItem_statusCode)),
@@ -134,10 +144,12 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("bounces", self.bounces)
         writer.write_object_value("contentRefusals", self.content_refusals)
         writer.write_int_value("count", self.count)
+        writer.write_datetime_value("estimatedCompletionAt", self.estimated_completion_at)
         writer.write_enum_value("holdReason", self.hold_reason)
         writer.write_enum_value("kind", self.kind)
         writer.write_enum_value("mailboxProvider", self.mailbox_provider)
         writer.write_object_value("object", self.object)
+        writer.write_object_value("providerLimit", self.provider_limit)
         writer.write_enum_value("severity", self.severity)
         writer.write_object_value("since", self.since)
         writer.write_object_value("statusCode", self.status_code)

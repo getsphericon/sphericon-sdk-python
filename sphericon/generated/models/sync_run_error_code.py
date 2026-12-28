@@ -8,4 +8,5 @@ class SyncRunErrorCode(str, Enum):
     Records_rejected = "records_rejected",
     Stream_unsupported = "stream_unsupported",
     Service_unavailable = "service_unavailable",
+    Request_refused = "request_refused",
 

@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 @dataclass
 class SmsReceivedWebhookData(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The data of `sms.received`
+    The data of `sms.received`, a message from the person to the Workspace
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

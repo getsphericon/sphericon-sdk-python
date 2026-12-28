@@ -9,6 +9,7 @@ from uuid import UUID
 if TYPE_CHECKING:
     from .absent_figure import AbsentFigure
     from .automation_split_path_figures import AutomationSplitPathFigures
+    from .automation_split_workspace_result import AutomationSplitWorkspaceResult
     from .path_comparison import PathComparison
 
 @dataclass
@@ -33,6 +34,8 @@ class AutomationSplitFigures(AdditionalDataHolder, BackedModel, Parsable):
     step_id: Optional[UUID] = None
     # The version's number
     version: Optional[int] = None
+    # Every Result of the Workspace's list over the Split's paths, in the list's order; empty whilethe list is
+    workspace_results: Optional[list[AutomationSplitWorkspaceResult]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AutomationSplitFigures:
@@ -52,10 +55,12 @@ class AutomationSplitFigures(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .absent_figure import AbsentFigure
         from .automation_split_path_figures import AutomationSplitPathFigures
+        from .automation_split_workspace_result import AutomationSplitWorkspaceResult
         from .path_comparison import PathComparison
 
         from .absent_figure import AbsentFigure
         from .automation_split_path_figures import AutomationSplitPathFigures
+        from .automation_split_workspace_result import AutomationSplitWorkspaceResult
         from .path_comparison import PathComparison
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -65,6 +70,7 @@ class AutomationSplitFigures(AdditionalDataHolder, BackedModel, Parsable):
             "paths": lambda n : setattr(self, 'paths', n.get_collection_of_object_values(AutomationSplitPathFigures)),
             "stepId": lambda n : setattr(self, 'step_id', n.get_uuid_value()),
             "version": lambda n : setattr(self, 'version', n.get_int_value()),
+            "workspaceResults": lambda n : setattr(self, 'workspace_results', n.get_collection_of_object_values(AutomationSplitWorkspaceResult)),
         }
         return fields
     
@@ -82,6 +88,7 @@ class AutomationSplitFigures(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_collection_of_object_values("paths", self.paths)
         writer.write_uuid_value("stepId", self.step_id)
         writer.write_int_value("version", self.version)
+        writer.write_collection_of_object_values("workspaceResults", self.workspace_results)
         writer.write_additional_data_value(self.additional_data)
     
 
