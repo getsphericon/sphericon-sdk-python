@@ -18,6 +18,7 @@ class AttentionKind(str, Enum):
     ScheduledBroadcastOverProviderLimit = "scheduledBroadcastOverProviderLimit",
     ConnectionProviderProbation = "connectionProviderProbation",
     ConnectionProviderSandbox = "connectionProviderSandbox",
+    ConnectionProviderSilent = "connectionProviderSilent",
     EnrollmentsFailed = "enrollmentsFailed",
     BroadcastFailed = "broadcastFailed",
     WebhookDisabled = "webhookDisabled",

@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .json_object import JsonObject
     from .path_preview_version import PathPreviewVersion
+    from .preview_awaited_samples import PreviewAwaitedSamples
     from .preview_http_samples import PreviewHttpSamples
     from .preview_wait_outcomes import PreviewWaitOutcomes
 
@@ -19,6 +20,8 @@ class PathPreviewInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # Sample properties of the awaited Event by Wait for event name, read by the Steps after a wait onan Event assumed `arrived`, as an Event of the first action it awaits.
+    awaited_samples: Optional[PreviewAwaitedSamples] = None
     # An id: a decimal string
     contact_id: Optional[str] = None
     # Sample Trigger Event properties, including the Enrollment key when configured.
@@ -48,15 +51,18 @@ class PathPreviewInput(BackedModel, Parsable):
         """
         from .json_object import JsonObject
         from .path_preview_version import PathPreviewVersion
+        from .preview_awaited_samples import PreviewAwaitedSamples
         from .preview_http_samples import PreviewHttpSamples
         from .preview_wait_outcomes import PreviewWaitOutcomes
 
         from .json_object import JsonObject
         from .path_preview_version import PathPreviewVersion
+        from .preview_awaited_samples import PreviewAwaitedSamples
         from .preview_http_samples import PreviewHttpSamples
         from .preview_wait_outcomes import PreviewWaitOutcomes
 
         fields: dict[str, Callable[[Any], None]] = {
+            "awaitedSamples": lambda n : setattr(self, 'awaited_samples', n.get_object_value(PreviewAwaitedSamples)),
             "contactId": lambda n : setattr(self, 'contact_id', n.get_str_value()),
             "eventProperties": lambda n : setattr(self, 'event_properties', n.get_object_value(JsonObject)),
             "httpSamples": lambda n : setattr(self, 'http_samples', n.get_object_value(PreviewHttpSamples)),
@@ -73,6 +79,7 @@ class PathPreviewInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_object_value("awaitedSamples", self.awaited_samples)
         writer.write_str_value("contactId", self.contact_id)
         writer.write_object_value("eventProperties", self.event_properties)
         writer.write_object_value("httpSamples", self.http_samples)

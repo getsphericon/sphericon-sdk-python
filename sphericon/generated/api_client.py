@@ -43,6 +43,7 @@ if TYPE_CHECKING:
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .me.me_request_builder import MeRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
+    from .organizations.organizations_request_builder import OrganizationsRequestBuilder
     from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
     from .privacy_data_exports.privacy_data_exports_request_builder import PrivacyDataExportsRequestBuilder
     from .privacy_erasures.privacy_erasures_request_builder import PrivacyErasuresRequestBuilder
@@ -335,6 +336,15 @@ class ApiClient(BaseRequestBuilder):
         from .messages.messages_request_builder import MessagesRequestBuilder
 
         return MessagesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def organizations(self) -> OrganizationsRequestBuilder:
+        """
+        The organizations property
+        """
+        from .organizations.organizations_request_builder import OrganizationsRequestBuilder
+
+        return OrganizationsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def preference_links(self) -> PreferenceLinksRequestBuilder:

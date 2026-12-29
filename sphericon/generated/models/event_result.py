@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .event_result_status import EventResultStatus
+    from .event_warning import EventWarning
     from .problem_details import ProblemDetails
 
 @dataclass
@@ -25,6 +26,8 @@ class EventResult(AdditionalDataHolder, BackedModel, Parsable):
     index: Optional[int] = None
     # `accepted` when the Event was published; `failed` when it was refused
     status: Optional[EventResultStatus] = None
+    # Traits of the Event worth a look; absent when there are none or the Event failed
+    warnings: Optional[list[EventWarning]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> EventResult:
@@ -43,15 +46,18 @@ class EventResult(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .event_result_status import EventResultStatus
+        from .event_warning import EventWarning
         from .problem_details import ProblemDetails
 
         from .event_result_status import EventResultStatus
+        from .event_warning import EventWarning
         from .problem_details import ProblemDetails
 
         fields: dict[str, Callable[[Any], None]] = {
             "error": lambda n : setattr(self, 'error', n.get_object_value(ProblemDetails)),
             "index": lambda n : setattr(self, 'index', n.get_int_value()),
             "status": lambda n : setattr(self, 'status', n.get_enum_value(EventResultStatus)),
+            "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_enum_values(EventWarning)),
         }
         return fields
     
@@ -66,6 +72,7 @@ class EventResult(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("error", self.error)
         writer.write_int_value("index", self.index)
         writer.write_enum_value("status", self.status)
+        writer.write_collection_of_enum_values("warnings", self.warnings)
         writer.write_additional_data_value(self.additional_data)
     
 

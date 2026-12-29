@@ -16,7 +16,7 @@ class RecordEventsInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Load history: the events are only recorded, so segments see them but no Automationenrolls on them and no webhook endpoint receives them. Use it to bring the events ofan earlier system into a new setup. Defaults to false.
+    # Load history: the events are only recorded, so segments see them but no Automationenrolls on them and no webhook endpoint receives them. Use it to bring the events ofan earlier system into a new setup. Each backfilled Event needs a `clientEventId`, whichmakes a repeated load record nothing twice. Send batches of history one after another, eachwhen the last one is answered: by default one runs at a time in a Workspace. Defaults to false.
     backfill: Optional[bool] = None
     # Events to record, at most 1000
     events: Optional[list[EventInput]] = None

@@ -27,7 +27,7 @@ class EnrollmentFailedWebhookData(AdditionalDataHolder, BackedModel, Parsable):
     email: Optional[EnrollmentFailedWebhookData_email] = None
     # Matches the Enrollment across its beginning and terminal outcome.
     enrollment_id: Optional[str] = None
-    # Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not renderto valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an addressthis instance does not permit), `http_status` (a non-2xx answer, see `status`) and`network` (any other transport failure) and `execution` (another Step execution failure).
+    # Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not renderto valid JSON), `execution` (another Step execution failure) and the kinds of a failed call,as WebhookErrorKind names them (`status` goes with `http_status`).
     failure_kind: Optional[EnrollmentFailureKind] = None
     # The last Step reached, when applicable.
     step_id: Optional[UUID] = None

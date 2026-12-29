@@ -1,0 +1,123 @@
+from __future__ import annotations
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from kiota_abstractions.base_request_builder import BaseRequestBuilder
+from kiota_abstractions.base_request_configuration import RequestConfiguration
+from kiota_abstractions.default_query_parameters import QueryParameters
+from kiota_abstractions.get_path_parameters import get_path_parameters
+from kiota_abstractions.method import Method
+from kiota_abstractions.request_adapter import RequestAdapter
+from kiota_abstractions.request_information import RequestInformation
+from kiota_abstractions.request_option import RequestOption
+from kiota_abstractions.serialization import Parsable, ParsableFactory
+from typing import Any, Optional, TYPE_CHECKING, Union
+from warnings import warn
+
+if TYPE_CHECKING:
+    from ....models.organization_person_page import OrganizationPersonPage
+    from ....models.problem_details import ProblemDetails
+    from .item.with_user_item_request_builder import WithUserItemRequestBuilder
+
+class PeopleRequestBuilder(BaseRequestBuilder):
+    """
+    Builds and executes requests for operations under /organizations/{organizationId}/people
+    """
+    def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
+        """
+        Instantiates a new PeopleRequestBuilder and sets the default values.
+        param path_parameters: The raw url or the url-template parameters for the request.
+        param request_adapter: The request adapter to use to execute the requests.
+        Returns: None
+        """
+        super().__init__(request_adapter, "{+baseurl}/organizations/{organizationId}/people{?page,pageSize}", path_parameters)
+    
+    def by_user_id(self,user_id: str) -> WithUserItemRequestBuilder:
+        """
+        Gets an item from the sphericon.generated.organizations.item.people.item collection
+        param user_id: The User id of the person
+        Returns: WithUserItemRequestBuilder
+        """
+        if user_id is None:
+            raise TypeError("user_id cannot be null.")
+        from .item.with_user_item_request_builder import WithUserItemRequestBuilder
+
+        url_tpl_params = get_path_parameters(self.path_parameters)
+        url_tpl_params["userId"] = user_id
+        return WithUserItemRequestBuilder(self.request_adapter, url_tpl_params)
+    
+    async def get(self,request_configuration: Optional[RequestConfiguration[PeopleRequestBuilderGetQueryParameters]] = None) -> Optional[OrganizationPersonPage]:
+        """
+        List the people of the Organization: everyone with a Membership or a pending Invitation in one ofits Workspaces, or a role in it, and every address invited as a Billing member, by name, a page ata time
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: Optional[OrganizationPersonPage]
+        """
+        request_info = self.to_get_request_information(
+            request_configuration
+        )
+        from ....models.problem_details import ProblemDetails
+
+        error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
+            "XXX": ProblemDetails,
+        }
+        if not self.request_adapter:
+            raise Exception("Http core is null") 
+        from ....models.organization_person_page import OrganizationPersonPage
+
+        return await self.request_adapter.send_async(request_info, OrganizationPersonPage, error_mapping)
+    
+    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[PeopleRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
+        """
+        List the people of the Organization: everyone with a Membership or a pending Invitation in one ofits Workspaces, or a role in it, and every address invited as a Billing member, by name, a page ata time
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: RequestInformation
+        """
+        request_info = RequestInformation(Method.GET, self.url_template, self.path_parameters)
+        request_info.configure(request_configuration)
+        request_info.headers.try_add("Accept", "application/json")
+        return request_info
+    
+    def with_url(self,raw_url: str) -> PeopleRequestBuilder:
+        """
+        Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
+        param raw_url: The raw URL to use for the request builder.
+        Returns: PeopleRequestBuilder
+        """
+        if raw_url is None:
+            raise TypeError("raw_url cannot be null.")
+        return PeopleRequestBuilder(self.request_adapter, raw_url)
+    
+    @dataclass
+    class PeopleRequestBuilderGetQueryParameters():
+        """
+        List the people of the Organization: everyone with a Membership or a pending Invitation in one ofits Workspaces, or a role in it, and every address invited as a Billing member, by name, a page ata time
+        """
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "page_size":
+                return "pageSize"
+            if original_name == "page":
+                return "page"
+            return original_name
+        
+        # From 1; a page past the last one is empty
+        page: Optional[int] = None
+
+        # Most items on the page
+        page_size: Optional[int] = None
+
+    
+    @dataclass
+    class PeopleRequestBuilderGetRequestConfiguration(RequestConfiguration[PeopleRequestBuilderGetQueryParameters]):
+        """
+        Configuration for the request such as headers, query parameters, and middleware options.
+        """
+        warn("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.", DeprecationWarning)
+    
+
