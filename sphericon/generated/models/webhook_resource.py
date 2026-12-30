@@ -7,6 +7,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .timestamp import Timestamp
     from .webhook_disabled_reason import WebhookDisabledReason
     from .webhook_event_selection import WebhookEventSelection
     from .webhook_failure import WebhookFailure
@@ -33,16 +34,22 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
     enabled: Optional[bool] = None
     # Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
     event_types: Optional[list[WebhookEventSelection]] = None
+    # The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it leaves nothing out. A revoked token stays in the list until it is taken out.
+    excluded_api_token_ids: Optional[list[str]] = None
     # Present while deliveries are failing; cleared by the next 2xx
     failure: Optional[WebhookFailure] = None
     # Unique identifier
     id: Optional[str] = None
+    # Until when the receiver is paused: it answered a delivery with `429`, or `503` with `Retry-After`, so queued deliveries wait until then. `null` with no pause, or once the time has passed. Disabling and enabling the endpoint, or changing its URL, ends the pause
+    paused_until: Optional[Timestamp] = None
     # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
     revision: Optional[int] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
     # Destination URL events are POSTed to
     url: Optional[str] = None
+    # How many deliveries wait: those that have not had their turn, and those a disabled endpointkeeps. A retry after a failure is not counted. Set where the endpoint is answered on its own,absent in a list (ADR 0418)
+    waiting_deliveries: Optional[int] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> WebhookResource:
@@ -60,10 +67,12 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .timestamp import Timestamp
         from .webhook_disabled_reason import WebhookDisabledReason
         from .webhook_event_selection import WebhookEventSelection
         from .webhook_failure import WebhookFailure
 
+        from .timestamp import Timestamp
         from .webhook_disabled_reason import WebhookDisabledReason
         from .webhook_event_selection import WebhookEventSelection
         from .webhook_failure import WebhookFailure
@@ -75,11 +84,14 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
             "disabledReason": lambda n : setattr(self, 'disabled_reason', n.get_enum_value(WebhookDisabledReason)),
             "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
             "eventTypes": lambda n : setattr(self, 'event_types', n.get_collection_of_object_values(WebhookEventSelection)),
+            "excludedApiTokenIds": lambda n : setattr(self, 'excluded_api_token_ids', n.get_collection_of_primitive_values(str)),
             "failure": lambda n : setattr(self, 'failure', n.get_object_value(WebhookFailure)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
+            "pausedUntil": lambda n : setattr(self, 'paused_until', n.get_object_value(Timestamp)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
             "url": lambda n : setattr(self, 'url', n.get_str_value()),
+            "waitingDeliveries": lambda n : setattr(self, 'waiting_deliveries', n.get_int_value()),
         }
         return fields
     
@@ -97,11 +109,14 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("disabledReason", self.disabled_reason)
         writer.write_bool_value("enabled", self.enabled)
         writer.write_collection_of_object_values("eventTypes", self.event_types)
+        writer.write_collection_of_primitive_values("excludedApiTokenIds", self.excluded_api_token_ids)
         writer.write_object_value("failure", self.failure)
         writer.write_str_value("id", self.id)
+        writer.write_object_value("pausedUntil", self.paused_until)
         writer.write_int_value("revision", self.revision)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_str_value("url", self.url)
+        writer.write_int_value("waitingDeliveries", self.waiting_deliveries)
         writer.write_additional_data_value(self.additional_data)
     
 

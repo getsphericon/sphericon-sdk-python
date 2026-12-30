@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .sms_confirmed_webhook_data import SmsConfirmedWebhookData
     from .sms_confirmed_webhook_event_subject import SmsConfirmedWebhookEvent_subject
     from .sms_confirmed_webhook_event_type import SmsConfirmedWebhookEvent_type
+    from .webhook_change_source import WebhookChangeSource
 
 @dataclass
 class SmsConfirmedWebhookEvent(AdditionalDataHolder, BackedModel, Parsable):
@@ -22,6 +23,8 @@ class SmsConfirmedWebhookEvent(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # What made the change; a Redelivery sends the source the first delivery had
+    change_source: Optional[WebhookChangeSource] = None
     # The Contact the event is about; null for an anonymous Event and for an event about no Contact
     contact_id: Optional[EntityId] = None
     # What happened, shaped by `type`
@@ -57,13 +60,16 @@ class SmsConfirmedWebhookEvent(AdditionalDataHolder, BackedModel, Parsable):
         from .sms_confirmed_webhook_data import SmsConfirmedWebhookData
         from .sms_confirmed_webhook_event_subject import SmsConfirmedWebhookEvent_subject
         from .sms_confirmed_webhook_event_type import SmsConfirmedWebhookEvent_type
+        from .webhook_change_source import WebhookChangeSource
 
         from .entity_id import EntityId
         from .sms_confirmed_webhook_data import SmsConfirmedWebhookData
         from .sms_confirmed_webhook_event_subject import SmsConfirmedWebhookEvent_subject
         from .sms_confirmed_webhook_event_type import SmsConfirmedWebhookEvent_type
+        from .webhook_change_source import WebhookChangeSource
 
         fields: dict[str, Callable[[Any], None]] = {
+            "changeSource": lambda n : setattr(self, 'change_source', n.get_object_value(WebhookChangeSource)),
             "contactId": lambda n : setattr(self, 'contact_id', n.get_object_value(EntityId)),
             "data": lambda n : setattr(self, 'data', n.get_object_value(SmsConfirmedWebhookData)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
@@ -82,6 +88,7 @@ class SmsConfirmedWebhookEvent(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_object_value("changeSource", self.change_source)
         writer.write_object_value("contactId", self.contact_id)
         writer.write_object_value("data", self.data)
         writer.write_str_value("id", self.id)

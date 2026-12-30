@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from .connection_resource_max_per_day import ConnectionResource_maxPerDay
     from .connection_resource_max_per_second import ConnectionResource_maxPerSecond
     from .connection_standing import ConnectionStanding
+    from .connection_status import ConnectionStatus
     from .provider_limit_status import ProviderLimitStatus
 
 @dataclass
@@ -37,8 +38,6 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
     max_per_second: Optional[ConnectionResource_maxPerSecond] = None
     # Surrounding spaces are trimmed; a name empty then is refused (400)
     name: Optional[str] = None
-    # Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.
-    needs_attention: Optional[bool] = None
     # Whether this Connection suspends every attached use.
     paused: Optional[bool] = None
     # The stable Provider identifier.
@@ -51,6 +50,8 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
     settings_version: Optional[int] = None
     # What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration.
     standing: Optional[ConnectionStanding] = None
+    # The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.
+    status: Optional[ConnectionStatus] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ConnectionResource:
@@ -71,11 +72,13 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
         from .connection_resource_max_per_day import ConnectionResource_maxPerDay
         from .connection_resource_max_per_second import ConnectionResource_maxPerSecond
         from .connection_standing import ConnectionStanding
+        from .connection_status import ConnectionStatus
         from .provider_limit_status import ProviderLimitStatus
 
         from .connection_resource_max_per_day import ConnectionResource_maxPerDay
         from .connection_resource_max_per_second import ConnectionResource_maxPerSecond
         from .connection_standing import ConnectionStanding
+        from .connection_status import ConnectionStatus
         from .provider_limit_status import ProviderLimitStatus
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -87,13 +90,13 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
             "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(ConnectionResource_maxPerDay)),
             "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_object_value(ConnectionResource_maxPerSecond)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
-            "needsAttention": lambda n : setattr(self, 'needs_attention', n.get_bool_value()),
             "paused": lambda n : setattr(self, 'paused', n.get_bool_value()),
             "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
             "providerLimit": lambda n : setattr(self, 'provider_limit', n.get_object_value(ProviderLimitStatus)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "settingsVersion": lambda n : setattr(self, 'settings_version', n.get_int_value()),
             "standing": lambda n : setattr(self, 'standing', n.get_object_value(ConnectionStanding)),
+            "status": lambda n : setattr(self, 'status', n.get_enum_value(ConnectionStatus)),
         }
         return fields
     
@@ -113,13 +116,13 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("maxPerDay", self.max_per_day)
         writer.write_object_value("maxPerSecond", self.max_per_second)
         writer.write_str_value("name", self.name)
-        writer.write_bool_value("needsAttention", self.needs_attention)
         writer.write_bool_value("paused", self.paused)
         writer.write_str_value("providerId", self.provider_id)
         writer.write_object_value("providerLimit", self.provider_limit)
         writer.write_int_value("revision", self.revision)
         writer.write_int_value("settingsVersion", self.settings_version)
         writer.write_object_value("standing", self.standing)
+        writer.write_enum_value("status", self.status)
         writer.write_additional_data_value(self.additional_data)
     
 

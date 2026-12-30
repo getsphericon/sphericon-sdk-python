@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 @dataclass
 class EventPage(AdditionalDataHolder, BackedModel, Parsable):
     """
-    A page of the Workspace's Events, the last recorded first, with the exact totals of the list (ADR 0342)
+    A page of the Workspace's Events, the newest first by `occurredAt`, with the exact totals of the list (ADR 0342)
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

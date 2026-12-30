@@ -76,7 +76,7 @@ class WithIntegrationItemRequestBuilder(BaseRequestBuilder):
     
     async def patch(self,body: UpdateIntegrationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[IntegrationResource]:
         """
-        Update an integration; a deleted one is read-only and answers 404
+        Update an integration; a deleted one is read-only and answers 404. A `config` that names another Connection moves the sender there, which a paused Connection refuses with 409; one that keeps the sender on its Connection is saved, also while that Connection is paused
         param body: Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[IntegrationResource]
@@ -124,7 +124,7 @@ class WithIntegrationItemRequestBuilder(BaseRequestBuilder):
     
     def to_patch_request_information(self,body: UpdateIntegrationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Update an integration; a deleted one is read-only and answers 404
+        Update an integration; a deleted one is read-only and answers 404. A `config` that names another Connection moves the sender there, which a paused Connection refuses with 409; one that keeps the sender on its Connection is saved, also while that Connection is paused
         param body: Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

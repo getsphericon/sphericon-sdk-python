@@ -18,6 +18,8 @@ class ConnectionDependencies(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # An Ad audience uses the Connection: it must be turned off or left before the Connection can be removed.
+    ad_audiences: Optional[bool] = None
     # The senders property
     senders: Optional[list[ConnectionSender]] = None
     # Topic subscriptions must be released before the Connection can be removed.
@@ -44,6 +46,7 @@ class ConnectionDependencies(AdditionalDataHolder, BackedModel, Parsable):
         from .connection_sender import ConnectionSender
 
         fields: dict[str, Callable[[Any], None]] = {
+            "adAudiences": lambda n : setattr(self, 'ad_audiences', n.get_bool_value()),
             "senders": lambda n : setattr(self, 'senders', n.get_collection_of_object_values(ConnectionSender)),
             "topicSubscriptions": lambda n : setattr(self, 'topic_subscriptions', n.get_bool_value()),
         }
@@ -57,6 +60,7 @@ class ConnectionDependencies(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_bool_value("adAudiences", self.ad_audiences)
         writer.write_collection_of_object_values("senders", self.senders)
         writer.write_bool_value("topicSubscriptions", self.topic_subscriptions)
         writer.write_additional_data_value(self.additional_data)

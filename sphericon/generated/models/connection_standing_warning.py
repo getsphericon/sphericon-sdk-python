@@ -5,4 +5,5 @@ class ConnectionStandingWarning(str, Enum):
     ProviderStopped = "providerStopped",
     ProviderProbation = "providerProbation",
     ProviderSandbox = "providerSandbox",
+    ProviderSilent = "providerSilent",
 

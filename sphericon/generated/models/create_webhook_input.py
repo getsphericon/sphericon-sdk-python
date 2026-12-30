@@ -20,6 +20,8 @@ class CreateWebhookInput(BackedModel, Parsable):
     enabled: Optional[bool] = None
     # Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
     event_types: Optional[list[WebhookEventSelectionInput]] = None
+    # The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty by default, which leaves nothing out. Each is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token.
+    excluded_api_token_ids: Optional[list[str]] = None
     # Destination URL (absolute http or https)
     url: Optional[str] = None
     
@@ -46,6 +48,7 @@ class CreateWebhookInput(BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
             "eventTypes": lambda n : setattr(self, 'event_types', n.get_collection_of_object_values(WebhookEventSelectionInput)),
+            "excludedApiTokenIds": lambda n : setattr(self, 'excluded_api_token_ids', n.get_collection_of_primitive_values(str)),
             "url": lambda n : setattr(self, 'url', n.get_str_value()),
         }
         return fields
@@ -60,6 +63,7 @@ class CreateWebhookInput(BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_bool_value("enabled", self.enabled)
         writer.write_collection_of_object_values("eventTypes", self.event_types)
+        writer.write_collection_of_primitive_values("excludedApiTokenIds", self.excluded_api_token_ids)
         writer.write_str_value("url", self.url)
     
 

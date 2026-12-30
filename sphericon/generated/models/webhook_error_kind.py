@@ -10,4 +10,5 @@ class WebhookErrorKind(str, Enum):
     Tls = "tls",
     Protocol = "protocol",
     Network = "network",
+    Expired = "expired",
 

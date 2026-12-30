@@ -9,6 +9,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .engagement_tracking_webhook_data import EngagementTrackingWebhookData
     from .entity_id import EntityId
+    from .webhook_change_source import WebhookChangeSource
     from .whatsapp_engagement_tracking_denied_webhook_event_subject import WhatsappEngagementTrackingDeniedWebhookEvent_subject
     from .whatsapp_engagement_tracking_denied_webhook_event_type import WhatsappEngagementTrackingDeniedWebhookEvent_type
 
@@ -22,6 +23,8 @@ class WhatsappEngagementTrackingDeniedWebhookEvent(AdditionalDataHolder, BackedM
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # What made the change; a Redelivery sends the source the first delivery had
+    change_source: Optional[WebhookChangeSource] = None
     # The Contact the event is about; null for an anonymous Event and for an event about no Contact
     contact_id: Optional[EntityId] = None
     # What happened, shaped by `type`
@@ -55,15 +58,18 @@ class WhatsappEngagementTrackingDeniedWebhookEvent(AdditionalDataHolder, BackedM
         """
         from .engagement_tracking_webhook_data import EngagementTrackingWebhookData
         from .entity_id import EntityId
+        from .webhook_change_source import WebhookChangeSource
         from .whatsapp_engagement_tracking_denied_webhook_event_subject import WhatsappEngagementTrackingDeniedWebhookEvent_subject
         from .whatsapp_engagement_tracking_denied_webhook_event_type import WhatsappEngagementTrackingDeniedWebhookEvent_type
 
         from .engagement_tracking_webhook_data import EngagementTrackingWebhookData
         from .entity_id import EntityId
+        from .webhook_change_source import WebhookChangeSource
         from .whatsapp_engagement_tracking_denied_webhook_event_subject import WhatsappEngagementTrackingDeniedWebhookEvent_subject
         from .whatsapp_engagement_tracking_denied_webhook_event_type import WhatsappEngagementTrackingDeniedWebhookEvent_type
 
         fields: dict[str, Callable[[Any], None]] = {
+            "changeSource": lambda n : setattr(self, 'change_source', n.get_object_value(WebhookChangeSource)),
             "contactId": lambda n : setattr(self, 'contact_id', n.get_object_value(EntityId)),
             "data": lambda n : setattr(self, 'data', n.get_object_value(EngagementTrackingWebhookData)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
@@ -82,6 +88,7 @@ class WhatsappEngagementTrackingDeniedWebhookEvent(AdditionalDataHolder, BackedM
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_object_value("changeSource", self.change_source)
         writer.write_object_value("contactId", self.contact_id)
         writer.write_object_value("data", self.data)
         writer.write_str_value("id", self.id)

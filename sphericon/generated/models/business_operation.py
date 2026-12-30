@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .business_operation_kind import BusinessOperationKind
+    from .business_operation_left_out import BusinessOperationLeftOut
     from .business_operation_outcome import BusinessOperationOutcome
 
 @dataclass
@@ -22,6 +23,8 @@ class BusinessOperation(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The kind property
     kind: Optional[BusinessOperationKind] = None
+    # The names of what the claim of a person left out, never their values; only an accepted operation that left something out has them.
+    left_out: Optional[list[BusinessOperationLeftOut]] = None
     # The outcome property
     outcome: Optional[BusinessOperationOutcome] = None
     # When the current object properties were read. Absent for stored occurrence facts.
@@ -46,13 +49,16 @@ class BusinessOperation(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .business_operation_kind import BusinessOperationKind
+        from .business_operation_left_out import BusinessOperationLeftOut
         from .business_operation_outcome import BusinessOperationOutcome
 
         from .business_operation_kind import BusinessOperationKind
+        from .business_operation_left_out import BusinessOperationLeftOut
         from .business_operation_outcome import BusinessOperationOutcome
 
         fields: dict[str, Callable[[Any], None]] = {
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(BusinessOperationKind)),
+            "leftOut": lambda n : setattr(self, 'left_out', n.get_collection_of_enum_values(BusinessOperationLeftOut)),
             "outcome": lambda n : setattr(self, 'outcome', n.get_enum_value(BusinessOperationOutcome)),
             "propertiesAsOf": lambda n : setattr(self, 'properties_as_of', n.get_datetime_value()),
             "reason": lambda n : setattr(self, 'reason', n.get_str_value()),
@@ -68,6 +74,7 @@ class BusinessOperation(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_enum_value("kind", self.kind)
+        writer.write_collection_of_enum_values("leftOut", self.left_out)
         writer.write_enum_value("outcome", self.outcome)
         writer.write_datetime_value("propertiesAsOf", self.properties_as_of)
         writer.write_str_value("reason", self.reason)

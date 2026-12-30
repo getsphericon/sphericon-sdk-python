@@ -22,6 +22,7 @@ class AttentionKind(str, Enum):
     EnrollmentsFailed = "enrollmentsFailed",
     BroadcastFailed = "broadcastFailed",
     WebhookDisabled = "webhookDisabled",
+    WebhookDeliveriesLate = "webhookDeliveriesLate",
     SendingDomainNotBulkReady = "sendingDomainNotBulkReady",
     IntegrationNoInboundAdapter = "integrationNoInboundAdapter",
     IntegrationSilentIngestHook = "integrationSilentIngestHook",
