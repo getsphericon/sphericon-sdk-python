@@ -21,6 +21,8 @@ jobs:
     permissions:
       contents: write
       issues: write
+    # Our own workflow, shared by every SDK: a change to it reaches them all at once, without a pin to move in each.
+    # arbitre ignore=unpinned-uses
     uses: getsphericon/sphericon/.github/workflows/sdk-update.yml@main
 
   # A push made with GITHUB_TOKEN starts no workflow, so the update's commit is picked up here.

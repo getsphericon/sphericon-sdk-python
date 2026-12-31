@@ -1,11 +1,13 @@
 min_version = "2026.12.19"
 
 [tools]
+arbitre = "3.2.0"
 python = "3.10"
 uv = "latest"
 
 [tasks.test]
-description = "Build the package and run the tests"
+description = "Check the workflows, build the package and run the tests"
 run = [
+  "arbitre",
   "uv run --isolated --no-project --with . python tests/client.py",
 ]
