@@ -5,6 +5,5 @@ class EnrollmentExitReason(str, Enum):
     Deactivated = "deactivated",
     Direct = "direct",
     Telegram_link = "telegram_link",
-    Reply = "reply",
     Merged = "merged",
 

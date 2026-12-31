@@ -21,7 +21,7 @@ class UpdateWhatsAppBroadcastVariantInput(BackedModel, Parsable):
     channel: Optional[UpdateWhatsAppBroadcastVariantInput_channel] = None
     # The template and the values it takes, written whole
     content: Optional[WhatsAppContent] = None
-    # The id of the Variant to write; omitted is the Broadcast's one Variant
+    # The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one
     id: Optional[str] = None
     
     @staticmethod

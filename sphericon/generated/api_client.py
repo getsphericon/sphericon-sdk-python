@@ -16,6 +16,7 @@ from kiota_serialization_text.text_serialization_writer_factory import TextSeria
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .ad_spend.ad_spend_request_builder import AdSpendRequestBuilder
     from .analytics.analytics_request_builder import AnalyticsRequestBuilder
     from .attention.attention_request_builder import AttentionRequestBuilder
     from .audit_entries.audit_entries_request_builder import AuditEntriesRequestBuilder
@@ -93,6 +94,15 @@ class ApiClient(BaseRequestBuilder):
             self.request_adapter.base_url = "https://api.sphericon.app"
         self.path_parameters["base_url"] = self.request_adapter.base_url
         self.request_adapter.enable_backing_store(backing_store)
+    
+    @property
+    def ad_spend(self) -> AdSpendRequestBuilder:
+        """
+        The adSpend property
+        """
+        from .ad_spend.ad_spend_request_builder import AdSpendRequestBuilder
+
+        return AdSpendRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def analytics(self) -> AnalyticsRequestBuilder:

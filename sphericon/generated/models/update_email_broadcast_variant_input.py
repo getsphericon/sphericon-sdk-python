@@ -25,7 +25,7 @@ class UpdateEmailBroadcastVariantInput(BackedModel, Parsable):
     doc: Optional[list[EmailBlock]] = None
     # Sender display name; null or omitted on create means the integration's default, null on update goes back to it
     from_name: Optional[UpdateEmailBroadcastVariantInput_fromName] = None
-    # The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400.
+    # The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400.
     id: Optional[str] = None
     # The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one.
     preview_text: Optional[str] = None

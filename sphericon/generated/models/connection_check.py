@@ -28,7 +28,7 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
     access: Optional[ConnectionCheckState] = None
     # The accountBalance property
     account_balance: Optional[ConnectionAccountBalance] = None
-    # The features property
+    # `warehouseFeed` is absent for an account with other uses and no feed turned on.
     features: Optional[list[ConnectionFeatureCheck]] = None
     # Absent when the check found nothing in the account's way.
     issue: Optional[ConnectionCheckIssue] = None
@@ -36,6 +36,8 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
     permissions: Optional[list[ConnectionPermissionCheck]] = None
     # What the Provider says of each sender of the account that it is asked about on its own, such as a WhatsApp business phone number (ADR 0403); absent where it asks about none. The check stores what it reads, as the hourly read does.
     senders: Optional[list[ConnectionSenderCheck]] = None
+    # The property of the account schema that is wrong; only beside `setupRequired`, when known.
+    setting: Optional[str] = None
     # What the check found wrong with a setting, by code and property.
     warnings: Optional[list[SenderWarning]] = None
     
@@ -78,6 +80,7 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
             "issue": lambda n : setattr(self, 'issue', n.get_enum_value(ConnectionCheckIssue)),
             "permissions": lambda n : setattr(self, 'permissions', n.get_collection_of_object_values(ConnectionPermissionCheck)),
             "senders": lambda n : setattr(self, 'senders', n.get_collection_of_object_values(ConnectionSenderCheck)),
+            "setting": lambda n : setattr(self, 'setting', n.get_str_value()),
             "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_object_values(SenderWarning)),
         }
         return fields
@@ -96,6 +99,7 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("issue", self.issue)
         writer.write_collection_of_object_values("permissions", self.permissions)
         writer.write_collection_of_object_values("senders", self.senders)
+        writer.write_str_value("setting", self.setting)
         writer.write_collection_of_object_values("warnings", self.warnings)
         writer.write_additional_data_value(self.additional_data)
     

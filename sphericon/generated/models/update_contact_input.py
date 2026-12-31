@@ -26,7 +26,7 @@ class UpdateContactInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # https URL of the contact's photo
+    # https URL of the photo
     avatar: Optional[ImageUrl] = None
     # Date of birth
     birthday: Optional[UpdateContactInput_birthday] = None
@@ -34,21 +34,23 @@ class UpdateContactInput(BackedModel, Parsable):
     city: Optional[ContactCity] = None
     # ISO 3166-1 alpha-2 country code
     country: Optional[CountryCode] = None
-    # Typed custom field values keyed by the field's machine key. A new key's first value sets thefield's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,`2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializesas UTC and lands on the previous day east of UTC
+    # Custom field values by machine key. A new key's first value sets its type: a boolean,a number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15` in theWorkspace time zone) or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript`Date`, which may shift the day
     custom_fields: Optional[JsonObject] = None
     # Email address — an alias key
     email: Optional[EmailAddress] = None
+    # `true`: your site verified that the `email` beside it is the person's, not a consent;refused without one. `false` takes it back, refused when the contact has none. A new `email`starts unverified
+    email_verified: Optional[bool] = None
     # First name
     first_name: Optional[ContactName] = None
     # Last name
     last_name: Optional[ContactName] = None
-    # BCP 47 language tag of the language the contact reads in
+    # BCP 47 tag of the contact's language
     locale: Optional[LocaleTag] = None
-    # Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country codeis read with the contact's `country`; one that does not parse is refused on `phone`
+    # Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it isread with the contact's `country`; refused on `phone` if it does not parse
     phone: Optional[UpdateContactInput_phone] = None
     # The customer's own user id — an alias key
     subject_id: Optional[UpdateContactInput_subjectId] = None
-    # IANA time zone identifier
+    # IANA time zone
     time_zone: Optional[TimeZoneName] = None
     
     @staticmethod
@@ -98,6 +100,7 @@ class UpdateContactInput(BackedModel, Parsable):
             "country": lambda n : setattr(self, 'country', n.get_object_value(CountryCode)),
             "customFields": lambda n : setattr(self, 'custom_fields', n.get_object_value(JsonObject)),
             "email": lambda n : setattr(self, 'email', n.get_object_value(EmailAddress)),
+            "emailVerified": lambda n : setattr(self, 'email_verified', n.get_bool_value()),
             "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(ContactName)),
             "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(ContactName)),
             "locale": lambda n : setattr(self, 'locale', n.get_object_value(LocaleTag)),
@@ -121,6 +124,7 @@ class UpdateContactInput(BackedModel, Parsable):
         writer.write_object_value("country", self.country)
         writer.write_object_value("customFields", self.custom_fields)
         writer.write_object_value("email", self.email)
+        writer.write_bool_value("emailVerified", self.email_verified)
         writer.write_object_value("firstName", self.first_name)
         writer.write_object_value("lastName", self.last_name)
         writer.write_object_value("locale", self.locale)

@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from ...models.whats_app_broadcast_resource import WhatsAppBroadcastResource
     from .archive.archive_request_builder import ArchiveRequestBuilder
     from .cancel.cancel_request_builder import CancelRequestBuilder
+    from .pick_winner.pick_winner_request_builder import PickWinnerRequestBuilder
     from .report.report_request_builder import ReportRequestBuilder
     from .review.review_request_builder import ReviewRequestBuilder
     from .schedule.schedule_request_builder import ScheduleRequestBuilder
@@ -139,6 +140,15 @@ class WithBroadcastItemRequestBuilder(BaseRequestBuilder):
         from .cancel.cancel_request_builder import CancelRequestBuilder
 
         return CancelRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def pick_winner(self) -> PickWinnerRequestBuilder:
+        """
+        The pickWinner property
+        """
+        from .pick_winner.pick_winner_request_builder import PickWinnerRequestBuilder
+
+        return PickWinnerRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def report(self) -> ReportRequestBuilder:

@@ -6,7 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .contact_export_source import ContactExportSource
+    from .contact_created_via import ContactCreatedVia
 
 @dataclass
 class ContactCreatedWebhookData(AdditionalDataHolder, BackedModel, Parsable):
@@ -20,10 +20,10 @@ class ContactCreatedWebhookData(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # An id: a decimal string
     contact_id: Optional[str] = None
+    # How the Contact first came to exist.
+    created_via: Optional[ContactCreatedVia] = None
     # The Contact's email address
     email: Optional[str] = None
-    # How the Contact first came to exist.
-    source: Optional[ContactExportSource] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ContactCreatedWebhookData:
@@ -41,14 +41,14 @@ class ContactCreatedWebhookData(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .contact_export_source import ContactExportSource
+        from .contact_created_via import ContactCreatedVia
 
-        from .contact_export_source import ContactExportSource
+        from .contact_created_via import ContactCreatedVia
 
         fields: dict[str, Callable[[Any], None]] = {
             "contactId": lambda n : setattr(self, 'contact_id', n.get_str_value()),
+            "createdVia": lambda n : setattr(self, 'created_via', n.get_enum_value(ContactCreatedVia)),
             "email": lambda n : setattr(self, 'email', n.get_str_value()),
-            "source": lambda n : setattr(self, 'source', n.get_enum_value(ContactExportSource)),
         }
         return fields
     
@@ -61,8 +61,8 @@ class ContactCreatedWebhookData(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_str_value("contactId", self.contact_id)
+        writer.write_enum_value("createdVia", self.created_via)
         writer.write_str_value("email", self.email)
-        writer.write_enum_value("source", self.source)
         writer.write_additional_data_value(self.additional_data)
     
 

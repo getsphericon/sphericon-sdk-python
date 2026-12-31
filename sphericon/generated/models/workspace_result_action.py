@@ -5,6 +5,7 @@ class WorkspaceResultAction(str, Enum):
     Onsite_formSubmitted = "onsite_form.submitted",
     ContactCreated = "contact.created",
     EmailConfirmed = "email.confirmed",
+    EmailVerified = "email.verified",
     ContactTagged = "contact.tagged",
     ContactUntagged = "contact.untagged",
     ContactField_changed = "contact.field_changed",

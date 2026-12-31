@@ -21,7 +21,7 @@ class UpdateTelegramBroadcastVariantInput(BackedModel, Parsable):
     buttons: Optional[list[TelegramButtonInput]] = None
     # The Channel the content is for: the Broadcast's own, which an update cannot change
     channel: Optional[UpdateTelegramBroadcastVariantInput_channel] = None
-    # The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400.
+    # The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400.
     id: Optional[str] = None
     # An https image sent with the message; the text becomes its caption, of at most 1024 characters as written. An empty string removes the image.
     image_url: Optional[str] = None

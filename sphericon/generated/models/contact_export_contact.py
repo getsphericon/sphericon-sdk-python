@@ -7,6 +7,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .contact_created_via import ContactCreatedVia
     from .contact_export_contact_avatar import ContactExportContact_avatar
     from .contact_export_contact_birthday import ContactExportContact_birthday
     from .contact_export_contact_city import ContactExportContact_city
@@ -18,8 +19,9 @@ if TYPE_CHECKING:
     from .contact_export_contact_phone import ContactExportContact_phone
     from .contact_export_contact_subject_id import ContactExportContact_subjectId
     from .contact_export_contact_time_zone import ContactExportContact_timeZone
-    from .contact_export_source import ContactExportSource
+    from .email_verified_via import EmailVerifiedVia
     from .json_object import JsonObject
+    from .timestamp import Timestamp
 
 @dataclass
 class ContactExportContact(AdditionalDataHolder, BackedModel, Parsable):
@@ -41,10 +43,16 @@ class ContactExportContact(AdditionalDataHolder, BackedModel, Parsable):
     country: Optional[ContactExportContact_country] = None
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
+    # The door the contact came through
+    created_via: Optional[ContactCreatedVia] = None
     # Typed custom field values keyed by the field's machine key
     custom_fields: Optional[JsonObject] = None
     # Email address
     email: Optional[ContactExportContact_email] = None
+    # When the email address was verified; null while it is not
+    email_verified_at: Optional[Timestamp] = None
+    # How the email address was verified; null while it is not
+    email_verified_via: Optional[EmailVerifiedVia] = None
     # Given name
     first_name: Optional[ContactExportContact_firstName] = None
     # Unique identifier
@@ -55,8 +63,6 @@ class ContactExportContact(AdditionalDataHolder, BackedModel, Parsable):
     locale: Optional[ContactExportContact_locale] = None
     # Phone number
     phone: Optional[ContactExportContact_phone] = None
-    # The door the contact came through
-    source: Optional[ContactExportSource] = None
     # Canonical subject identifier
     subject_id: Optional[ContactExportContact_subjectId] = None
     # IANA time zone identifier
@@ -80,6 +86,7 @@ class ContactExportContact(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .contact_created_via import ContactCreatedVia
         from .contact_export_contact_avatar import ContactExportContact_avatar
         from .contact_export_contact_birthday import ContactExportContact_birthday
         from .contact_export_contact_city import ContactExportContact_city
@@ -91,9 +98,11 @@ class ContactExportContact(AdditionalDataHolder, BackedModel, Parsable):
         from .contact_export_contact_phone import ContactExportContact_phone
         from .contact_export_contact_subject_id import ContactExportContact_subjectId
         from .contact_export_contact_time_zone import ContactExportContact_timeZone
-        from .contact_export_source import ContactExportSource
+        from .email_verified_via import EmailVerifiedVia
         from .json_object import JsonObject
+        from .timestamp import Timestamp
 
+        from .contact_created_via import ContactCreatedVia
         from .contact_export_contact_avatar import ContactExportContact_avatar
         from .contact_export_contact_birthday import ContactExportContact_birthday
         from .contact_export_contact_city import ContactExportContact_city
@@ -105,8 +114,9 @@ class ContactExportContact(AdditionalDataHolder, BackedModel, Parsable):
         from .contact_export_contact_phone import ContactExportContact_phone
         from .contact_export_contact_subject_id import ContactExportContact_subjectId
         from .contact_export_contact_time_zone import ContactExportContact_timeZone
-        from .contact_export_source import ContactExportSource
+        from .email_verified_via import EmailVerifiedVia
         from .json_object import JsonObject
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "avatar": lambda n : setattr(self, 'avatar', n.get_object_value(ContactExportContact_avatar)),
@@ -114,14 +124,16 @@ class ContactExportContact(AdditionalDataHolder, BackedModel, Parsable):
             "city": lambda n : setattr(self, 'city', n.get_object_value(ContactExportContact_city)),
             "country": lambda n : setattr(self, 'country', n.get_object_value(ContactExportContact_country)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
+            "createdVia": lambda n : setattr(self, 'created_via', n.get_enum_value(ContactCreatedVia)),
             "customFields": lambda n : setattr(self, 'custom_fields', n.get_object_value(JsonObject)),
             "email": lambda n : setattr(self, 'email', n.get_object_value(ContactExportContact_email)),
+            "emailVerifiedAt": lambda n : setattr(self, 'email_verified_at', n.get_object_value(Timestamp)),
+            "emailVerifiedVia": lambda n : setattr(self, 'email_verified_via', n.get_enum_value(EmailVerifiedVia)),
             "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(ContactExportContact_firstName)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(ContactExportContact_lastName)),
             "locale": lambda n : setattr(self, 'locale', n.get_object_value(ContactExportContact_locale)),
             "phone": lambda n : setattr(self, 'phone', n.get_object_value(ContactExportContact_phone)),
-            "source": lambda n : setattr(self, 'source', n.get_enum_value(ContactExportSource)),
             "subjectId": lambda n : setattr(self, 'subject_id', n.get_object_value(ContactExportContact_subjectId)),
             "timeZone": lambda n : setattr(self, 'time_zone', n.get_object_value(ContactExportContact_timeZone)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
@@ -141,14 +153,16 @@ class ContactExportContact(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("city", self.city)
         writer.write_object_value("country", self.country)
         writer.write_datetime_value("createdAt", self.created_at)
+        writer.write_enum_value("createdVia", self.created_via)
         writer.write_object_value("customFields", self.custom_fields)
         writer.write_object_value("email", self.email)
+        writer.write_object_value("emailVerifiedAt", self.email_verified_at)
+        writer.write_enum_value("emailVerifiedVia", self.email_verified_via)
         writer.write_object_value("firstName", self.first_name)
         writer.write_str_value("id", self.id)
         writer.write_object_value("lastName", self.last_name)
         writer.write_object_value("locale", self.locale)
         writer.write_object_value("phone", self.phone)
-        writer.write_enum_value("source", self.source)
         writer.write_object_value("subjectId", self.subject_id)
         writer.write_object_value("timeZone", self.time_zone)
         writer.write_datetime_value("updatedAt", self.updated_at)

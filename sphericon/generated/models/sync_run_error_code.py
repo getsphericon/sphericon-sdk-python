@@ -5,6 +5,7 @@ class SyncRunErrorCode(str, Enum):
     Permission_denied = "permission_denied",
     Setup_required = "setup_required",
     Settings_rejected = "settings_rejected",
+    Foreign_tables = "foreign_tables",
     Records_rejected = "records_rejected",
     Stream_unsupported = "stream_unsupported",
     Service_unavailable = "service_unavailable",

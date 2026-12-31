@@ -8,7 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 @dataclass
 class PostalAddress(AdditionalDataHolder, BackedModel, Parsable):
     """
-    A Workspace’s physical mailing address in the layout of its country (ADR 0183).
+    A Workspace’s physical mailing address in the layout of its country (ADR 0156).
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

@@ -7,4 +7,5 @@ class ProviderCapability(str, Enum):
     TelegramBot = "telegramBot",
     EmailSend = "emailSend",
     WhatsappSend = "whatsappSend",
+    WarehouseFeed = "warehouseFeed",
 

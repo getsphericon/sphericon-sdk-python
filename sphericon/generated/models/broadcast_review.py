@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .review_host import ReviewHost
     from .review_refusal import ReviewRefusal
     from .review_warning import ReviewWarning
+    from .split_test_sample_size import SplitTestSampleSize
 
 @dataclass
 class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
@@ -31,11 +32,15 @@ class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
     refusals: Optional[list[ReviewRefusal]] = None
     # The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve
     revision: Optional[int] = None
+    # The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable audience
+    sample_size: Optional[SplitTestSampleSize] = None
     # Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment
     segment_author: Optional[Author] = None
     # The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen
     segment_version: Optional[int] = None
-    # Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit
+    # Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test
+    test_recipients: Optional[int] = None
+    # Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap, the Provider limit and the Variants of a Split test
     warnings: Optional[list[ReviewWarning]] = None
     
     @staticmethod
@@ -58,11 +63,13 @@ class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
         from .review_host import ReviewHost
         from .review_refusal import ReviewRefusal
         from .review_warning import ReviewWarning
+        from .split_test_sample_size import SplitTestSampleSize
 
         from .author import Author
         from .review_host import ReviewHost
         from .review_refusal import ReviewRefusal
         from .review_warning import ReviewWarning
+        from .split_test_sample_size import SplitTestSampleSize
 
         fields: dict[str, Callable[[Any], None]] = {
             "authors": lambda n : setattr(self, 'authors', n.get_collection_of_object_values(Author)),
@@ -70,8 +77,10 @@ class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
             "recipients": lambda n : setattr(self, 'recipients', n.get_int_value()),
             "refusals": lambda n : setattr(self, 'refusals', n.get_collection_of_object_values(ReviewRefusal)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
+            "sampleSize": lambda n : setattr(self, 'sample_size', n.get_object_value(SplitTestSampleSize)),
             "segmentAuthor": lambda n : setattr(self, 'segment_author', n.get_object_value(Author)),
             "segmentVersion": lambda n : setattr(self, 'segment_version', n.get_int_value()),
+            "testRecipients": lambda n : setattr(self, 'test_recipients', n.get_int_value()),
             "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_object_values(ReviewWarning)),
         }
         return fields
@@ -89,8 +98,10 @@ class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("recipients", self.recipients)
         writer.write_collection_of_object_values("refusals", self.refusals)
         writer.write_int_value("revision", self.revision)
+        writer.write_object_value("sampleSize", self.sample_size)
         writer.write_object_value("segmentAuthor", self.segment_author)
         writer.write_int_value("segmentVersion", self.segment_version)
+        writer.write_int_value("testRecipients", self.test_recipients)
         writer.write_collection_of_object_values("warnings", self.warnings)
         writer.write_additional_data_value(self.additional_data)
     

@@ -17,7 +17,7 @@ class StreamImportProgress(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # Contacts created, or Events recorded.
     created: Optional[int] = None
-    # Order operations processed.
+    # Order operations processed, or the rows a Warehouse feed sent.
     processed: Optional[int] = None
     # Records left out.
     skipped: Optional[int] = None

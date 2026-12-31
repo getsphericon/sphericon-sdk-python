@@ -27,10 +27,14 @@ class ReviewWarningFigures(AdditionalDataHolder, BackedModel, Parsable):
     finishes_at: Optional[datetime.datetime] = None
     # The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`, `provider_limit`)
     per_day: Optional[int] = None
-    # The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`)
+    # The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`, `split_test_variants`)
     recipients: Optional[int] = None
     # The sending domain the broadcast goes out from (`volume_jump`)
     sending_domain: Optional[str] = None
+    # The recipients under which so many Variants are warned of (`split_test_variants`)
+    small_audience: Optional[int] = None
+    # How many Variants the broadcast has (`split_test_variants`)
+    variants: Optional[int] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ReviewWarningFigures:
@@ -59,6 +63,8 @@ class ReviewWarningFigures(AdditionalDataHolder, BackedModel, Parsable):
             "perDay": lambda n : setattr(self, 'per_day', n.get_int_value()),
             "recipients": lambda n : setattr(self, 'recipients', n.get_int_value()),
             "sendingDomain": lambda n : setattr(self, 'sending_domain', n.get_str_value()),
+            "smallAudience": lambda n : setattr(self, 'small_audience', n.get_int_value()),
+            "variants": lambda n : setattr(self, 'variants', n.get_int_value()),
         }
         return fields
     
@@ -76,6 +82,8 @@ class ReviewWarningFigures(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("perDay", self.per_day)
         writer.write_int_value("recipients", self.recipients)
         writer.write_str_value("sendingDomain", self.sending_domain)
+        writer.write_int_value("smallAudience", self.small_audience)
+        writer.write_int_value("variants", self.variants)
         writer.write_additional_data_value(self.additional_data)
     
 

@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from .broadcast_report_single_zone_count import BroadcastReport_singleZoneCount
     from .broadcast_report_undelivered_count import BroadcastReport_undeliveredCount
     from .broadcast_send_state import BroadcastSendState
+    from .broadcast_variant_figures import BroadcastVariantFigures
     from .deferral_cause_count import DeferralCauseCount
     from .hold_reason import HoldReason
     from .mailbox_provider_figures import MailboxProviderFigures
@@ -99,6 +100,8 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
     unsubscribed_count: Optional[int] = None
     # Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no open or click figure, and the tracked messages are the sent count less these.
     untracked_count: Optional[int] = None
+    # The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test
+    variants: Optional[list[BroadcastVariantFigures]] = None
     # The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending
     waiting_by_cause: Optional[list[DeferralCauseCount]] = None
     
@@ -126,6 +129,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_report_single_zone_count import BroadcastReport_singleZoneCount
         from .broadcast_report_undelivered_count import BroadcastReport_undeliveredCount
         from .broadcast_send_state import BroadcastSendState
+        from .broadcast_variant_figures import BroadcastVariantFigures
         from .deferral_cause_count import DeferralCauseCount
         from .hold_reason import HoldReason
         from .mailbox_provider_figures import MailboxProviderFigures
@@ -145,6 +149,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_report_single_zone_count import BroadcastReport_singleZoneCount
         from .broadcast_report_undelivered_count import BroadcastReport_undeliveredCount
         from .broadcast_send_state import BroadcastSendState
+        from .broadcast_variant_figures import BroadcastVariantFigures
         from .deferral_cause_count import DeferralCauseCount
         from .hold_reason import HoldReason
         from .mailbox_provider_figures import MailboxProviderFigures
@@ -189,6 +194,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
             "undeliveredCount": lambda n : setattr(self, 'undelivered_count', n.get_object_value(BroadcastReport_undeliveredCount)),
             "unsubscribedCount": lambda n : setattr(self, 'unsubscribed_count', n.get_int_value()),
             "untrackedCount": lambda n : setattr(self, 'untracked_count', n.get_int_value()),
+            "variants": lambda n : setattr(self, 'variants', n.get_collection_of_object_values(BroadcastVariantFigures)),
             "waitingByCause": lambda n : setattr(self, 'waiting_by_cause', n.get_collection_of_object_values(DeferralCauseCount)),
         }
         return fields
@@ -233,6 +239,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("undeliveredCount", self.undelivered_count)
         writer.write_int_value("unsubscribedCount", self.unsubscribed_count)
         writer.write_int_value("untrackedCount", self.untracked_count)
+        writer.write_collection_of_object_values("variants", self.variants)
         writer.write_collection_of_object_values("waitingByCause", self.waiting_by_cause)
         writer.write_additional_data_value(self.additional_data)
     

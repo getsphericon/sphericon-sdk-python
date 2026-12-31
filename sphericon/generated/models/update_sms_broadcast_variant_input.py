@@ -18,7 +18,7 @@ class UpdateSmsBroadcastVariantInput(BackedModel, Parsable):
 
     # The Channel the content is for: the Broadcast's own, which an update cannot change
     channel: Optional[UpdateSmsBroadcastVariantInput_channel] = None
-    # The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400.
+    # The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400.
     id: Optional[str] = None
     # Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted.
     link_tracking: Optional[bool] = None

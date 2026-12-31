@@ -43,6 +43,8 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
     custom_fields: Optional[JsonObject] = None
     # Email address — an alias key. May be null for anonymous contacts.
     email: Optional[EmailAddress] = None
+    # Whether the email address is known to be the person's. It says nothing about consent
+    email_verified: Optional[bool] = None
     # First name
     first_name: Optional[ContactName] = None
     # Unique identifier
@@ -110,6 +112,7 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "customFields": lambda n : setattr(self, 'custom_fields', n.get_object_value(JsonObject)),
             "email": lambda n : setattr(self, 'email', n.get_object_value(EmailAddress)),
+            "emailVerified": lambda n : setattr(self, 'email_verified', n.get_bool_value()),
             "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(ContactName)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(ContactName)),
@@ -137,6 +140,7 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_object_value("customFields", self.custom_fields)
         writer.write_object_value("email", self.email)
+        writer.write_bool_value("emailVerified", self.email_verified)
         writer.write_object_value("firstName", self.first_name)
         writer.write_str_value("id", self.id)
         writer.write_object_value("lastName", self.last_name)

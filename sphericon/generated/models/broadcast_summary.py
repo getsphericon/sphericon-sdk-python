@@ -11,11 +11,15 @@ if TYPE_CHECKING:
     from .broadcast_figures import BroadcastFigures
     from .broadcast_schedule import BroadcastSchedule
     from .broadcast_send_state import BroadcastSendState
+    from .broadcast_summary_test_duration import BroadcastSummary_testDuration
+    from .broadcast_summary_test_share import BroadcastSummary_testShare
     from .entity_id import EntityId
     from .hold_reason import HoldReason
     from .segment_ref import SegmentRef
     from .timestamp import Timestamp
     from .version_number import VersionNumber
+    from .winner_metric import WinnerMetric
+    from .winner_verdict import WinnerVerdict
 
 @dataclass
 class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
@@ -47,7 +51,7 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
     revision: Optional[int] = None
     # When the broadcast is scheduled to send, or null while it is not scheduled
     schedule: Optional[BroadcastSchedule] = None
-    # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a rename shows at once.
+    # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a rename shows at once.
     segment: Optional[SegmentRef] = None
     # The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
     segment_version: Optional[VersionNumber] = None
@@ -57,12 +61,26 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
     sent_at: Optional[Timestamp] = None
     # The delivery figures every Channel reports; the report adds the rest
     stats: Optional[BroadcastFigures] = None
+    # How many hours the test window stays open; null for a broadcast that was never a Split test
+    test_duration: Optional[BroadcastSummary_testDuration] = None
+    # When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test
+    test_ends_at: Optional[Timestamp] = None
+    # Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test
+    test_recipients: Optional[int] = None
+    # The percent of the audience that receives the test share; null for a broadcast that was never a Split test
+    test_share: Optional[BroadcastSummary_testShare] = None
     # The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content.
     topic_id: Optional[EntityId] = None
     # The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.
     unsent: Optional[int] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
+    # What the Split test's Winner is picked by; null for a broadcast that was never a Split test
+    winner_metric: Optional[WinnerMetric] = None
+    # The Variant picked as the Winner of the Split test; null while none is
+    winner_variant_id: Optional[EntityId] = None
+    # How it was picked, read once; null while no Winner is
+    winner_verdict: Optional[WinnerVerdict] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> BroadcastSummary:
@@ -84,21 +102,29 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_figures import BroadcastFigures
         from .broadcast_schedule import BroadcastSchedule
         from .broadcast_send_state import BroadcastSendState
+        from .broadcast_summary_test_duration import BroadcastSummary_testDuration
+        from .broadcast_summary_test_share import BroadcastSummary_testShare
         from .entity_id import EntityId
         from .hold_reason import HoldReason
         from .segment_ref import SegmentRef
         from .timestamp import Timestamp
         from .version_number import VersionNumber
+        from .winner_metric import WinnerMetric
+        from .winner_verdict import WinnerVerdict
 
         from .broadcast_channel import BroadcastChannel
         from .broadcast_figures import BroadcastFigures
         from .broadcast_schedule import BroadcastSchedule
         from .broadcast_send_state import BroadcastSendState
+        from .broadcast_summary_test_duration import BroadcastSummary_testDuration
+        from .broadcast_summary_test_share import BroadcastSummary_testShare
         from .entity_id import EntityId
         from .hold_reason import HoldReason
         from .segment_ref import SegmentRef
         from .timestamp import Timestamp
         from .version_number import VersionNumber
+        from .winner_metric import WinnerMetric
+        from .winner_verdict import WinnerVerdict
 
         fields: dict[str, Callable[[Any], None]] = {
             "archivedAt": lambda n : setattr(self, 'archived_at', n.get_object_value(Timestamp)),
@@ -116,9 +142,16 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
             "sendState": lambda n : setattr(self, 'send_state', n.get_enum_value(BroadcastSendState)),
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
             "stats": lambda n : setattr(self, 'stats', n.get_object_value(BroadcastFigures)),
+            "testDuration": lambda n : setattr(self, 'test_duration', n.get_object_value(BroadcastSummary_testDuration)),
+            "testEndsAt": lambda n : setattr(self, 'test_ends_at', n.get_object_value(Timestamp)),
+            "testRecipients": lambda n : setattr(self, 'test_recipients', n.get_int_value()),
+            "testShare": lambda n : setattr(self, 'test_share', n.get_object_value(BroadcastSummary_testShare)),
             "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
             "unsent": lambda n : setattr(self, 'unsent', n.get_int_value()),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
+            "winnerMetric": lambda n : setattr(self, 'winner_metric', n.get_enum_value(WinnerMetric)),
+            "winnerVariantId": lambda n : setattr(self, 'winner_variant_id', n.get_object_value(EntityId)),
+            "winnerVerdict": lambda n : setattr(self, 'winner_verdict', n.get_enum_value(WinnerVerdict)),
         }
         return fields
     
@@ -145,9 +178,16 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("sendState", self.send_state)
         writer.write_object_value("sentAt", self.sent_at)
         writer.write_object_value("stats", self.stats)
+        writer.write_object_value("testDuration", self.test_duration)
+        writer.write_object_value("testEndsAt", self.test_ends_at)
+        writer.write_int_value("testRecipients", self.test_recipients)
+        writer.write_object_value("testShare", self.test_share)
         writer.write_object_value("topicId", self.topic_id)
         writer.write_int_value("unsent", self.unsent)
         writer.write_datetime_value("updatedAt", self.updated_at)
+        writer.write_enum_value("winnerMetric", self.winner_metric)
+        writer.write_object_value("winnerVariantId", self.winner_variant_id)
+        writer.write_enum_value("winnerVerdict", self.winner_verdict)
         writer.write_additional_data_value(self.additional_data)
     
 

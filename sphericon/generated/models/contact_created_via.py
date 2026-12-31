@@ -1,6 +1,6 @@
 from enum import Enum
 
-class ContactExportSource(str, Enum):
+class ContactCreatedVia(str, Enum):
     Manual = "manual",
     Api = "api",
     Tracker = "tracker",

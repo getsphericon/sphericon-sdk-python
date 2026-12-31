@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from .resume.resume_request_builder import ResumeRequestBuilder
     from .sender_options.sender_options_request_builder import SenderOptionsRequestBuilder
     from .topic_subscriptions.topic_subscriptions_request_builder import TopicSubscriptionsRequestBuilder
+    from .warehouse_feed.warehouse_feed_request_builder import WarehouseFeedRequestBuilder
 
 class WithConnectionItemRequestBuilder(BaseRequestBuilder):
     """
@@ -233,6 +234,15 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         from .topic_subscriptions.topic_subscriptions_request_builder import TopicSubscriptionsRequestBuilder
 
         return TopicSubscriptionsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def warehouse_feed(self) -> WarehouseFeedRequestBuilder:
+        """
+        The warehouseFeed property
+        """
+        from .warehouse_feed.warehouse_feed_request_builder import WarehouseFeedRequestBuilder
+
+        return WarehouseFeedRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class WithConnectionItemRequestBuilderDeleteRequestConfiguration(RequestConfiguration[QueryParameters]):

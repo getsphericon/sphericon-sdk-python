@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 @dataclass
 class UpsertContactInput(BackedModel, Parsable):
     """
-    One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fillsonly a contact that has none. `email` and `phone` fill a contact that has none, and replace thoseof a contact found by its `subjectId`: a new address or phone another contact holds is left out,the rest of the item is written and the item carries the `keys_name_two_contacts` warning. A null`email` or `phone` clears nothing. Every other attribute given replaces the contact's, and nullclears it.
+    One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fillsonly a contact that has none. `email` and `phone` fill a contact that has none, and replace thoseof a contact found by its `subjectId`. In either case, an email or phone another contact holdsis left out. The rest is written and the item carries the `keys_name_two_contacts` warning. A null`email` or `phone` clears nothing. Every other attribute given replaces the contact's, and nullclears it.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -42,6 +42,8 @@ class UpsertContactInput(BackedModel, Parsable):
     email: Optional[EmailAddress] = None
     # The evidence of the email consent the contact's address gave outside sphericon: records an`imported` email confirmation for the address, as `POST /confirmations` does, which a workspacerequiring confirmed opt-in needs to mail it. It lifts no opt-out, and a confirmation alreadystanding that is stronger stays. An item with it and no email fails
     email_consent: Optional[ImportedConsentEvidence] = None
+    # Whether your site verified the address as the person's: `true` verifies the item's `email`,refused without one, `false` takes it back. A new address starts unverified. Ignored whenthe contact keeps another address; `false` is refused when the contact has none. No consent isrecorded
+    email_verified: Optional[bool] = None
     # The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as`imported`, as `POST /engagement-tracking-grants` does. An item with consent for its emailand no email fails, and so does one with consent for its phone and no phone
     engagement_tracking: Optional[ContactEngagementTrackingInput] = None
     # First name
@@ -115,6 +117,7 @@ class UpsertContactInput(BackedModel, Parsable):
             "customFields": lambda n : setattr(self, 'custom_fields', n.get_object_value(JsonObject)),
             "email": lambda n : setattr(self, 'email', n.get_object_value(EmailAddress)),
             "emailConsent": lambda n : setattr(self, 'email_consent', n.get_object_value(ImportedConsentEvidence)),
+            "emailVerified": lambda n : setattr(self, 'email_verified', n.get_bool_value()),
             "engagementTracking": lambda n : setattr(self, 'engagement_tracking', n.get_object_value(ContactEngagementTrackingInput)),
             "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(ContactName)),
             "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(ContactName)),
@@ -143,6 +146,7 @@ class UpsertContactInput(BackedModel, Parsable):
         writer.write_object_value("customFields", self.custom_fields)
         writer.write_object_value("email", self.email)
         writer.write_object_value("emailConsent", self.email_consent)
+        writer.write_bool_value("emailVerified", self.email_verified)
         writer.write_object_value("engagementTracking", self.engagement_tracking)
         writer.write_object_value("firstName", self.first_name)
         writer.write_object_value("lastName", self.last_name)

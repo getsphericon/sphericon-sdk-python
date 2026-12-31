@@ -13,7 +13,11 @@ if TYPE_CHECKING:
     from .timestamp import Timestamp
     from .version_number import VersionNumber
     from .whats_app_broadcast_resource_channel import WhatsAppBroadcastResource_channel
+    from .whats_app_broadcast_resource_test_duration import WhatsAppBroadcastResource_testDuration
+    from .whats_app_broadcast_resource_test_share import WhatsAppBroadcastResource_testShare
     from .whats_app_broadcast_variant import WhatsAppBroadcastVariant
+    from .winner_metric import WinnerMetric
+    from .winner_verdict import WinnerVerdict
 
 @dataclass
 class WhatsAppBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -41,7 +45,7 @@ class WhatsAppBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
     revision: Optional[int] = None
     # When the broadcast is scheduled to send, or null while it is not scheduled
     schedule: Optional[BroadcastSchedule] = None
-    # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from.
+    # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from.
     segment_id: Optional[EntityId] = None
     # The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one
     segment_version: Optional[VersionNumber] = None
@@ -49,12 +53,24 @@ class WhatsAppBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
     send_state: Optional[BroadcastSendState] = None
     # When the broadcast finished sending
     sent_at: Optional[Timestamp] = None
+    # How many hours the test window stays open; null for a broadcast that was never a Split test
+    test_duration: Optional[WhatsAppBroadcastResource_testDuration] = None
+    # When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test
+    test_ends_at: Optional[Timestamp] = None
+    # The percent of the audience that receives the test share; null for a broadcast that was never a Split test
+    test_share: Optional[WhatsAppBroadcastResource_testShare] = None
     # The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content.
     topic_id: Optional[EntityId] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
-    # What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+    # What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
     variants: Optional[list[WhatsAppBroadcastVariant]] = None
+    # What the Split test's Winner is picked by; null for a broadcast that was never a Split test
+    winner_metric: Optional[WinnerMetric] = None
+    # The Variant picked as the Winner of the Split test; null while none is
+    winner_variant_id: Optional[EntityId] = None
+    # How it was picked, read once; null while no Winner is
+    winner_verdict: Optional[WinnerVerdict] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> WhatsAppBroadcastResource:
@@ -78,7 +94,11 @@ class WhatsAppBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         from .timestamp import Timestamp
         from .version_number import VersionNumber
         from .whats_app_broadcast_resource_channel import WhatsAppBroadcastResource_channel
+        from .whats_app_broadcast_resource_test_duration import WhatsAppBroadcastResource_testDuration
+        from .whats_app_broadcast_resource_test_share import WhatsAppBroadcastResource_testShare
         from .whats_app_broadcast_variant import WhatsAppBroadcastVariant
+        from .winner_metric import WinnerMetric
+        from .winner_verdict import WinnerVerdict
 
         from .broadcast_schedule import BroadcastSchedule
         from .broadcast_send_state import BroadcastSendState
@@ -86,7 +106,11 @@ class WhatsAppBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         from .timestamp import Timestamp
         from .version_number import VersionNumber
         from .whats_app_broadcast_resource_channel import WhatsAppBroadcastResource_channel
+        from .whats_app_broadcast_resource_test_duration import WhatsAppBroadcastResource_testDuration
+        from .whats_app_broadcast_resource_test_share import WhatsAppBroadcastResource_testShare
         from .whats_app_broadcast_variant import WhatsAppBroadcastVariant
+        from .winner_metric import WinnerMetric
+        from .winner_verdict import WinnerVerdict
 
         fields: dict[str, Callable[[Any], None]] = {
             "archivedAt": lambda n : setattr(self, 'archived_at', n.get_object_value(Timestamp)),
@@ -101,9 +125,15 @@ class WhatsAppBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
             "segmentVersion": lambda n : setattr(self, 'segment_version', n.get_object_value(VersionNumber)),
             "sendState": lambda n : setattr(self, 'send_state', n.get_enum_value(BroadcastSendState)),
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
+            "testDuration": lambda n : setattr(self, 'test_duration', n.get_object_value(WhatsAppBroadcastResource_testDuration)),
+            "testEndsAt": lambda n : setattr(self, 'test_ends_at', n.get_object_value(Timestamp)),
+            "testShare": lambda n : setattr(self, 'test_share', n.get_object_value(WhatsAppBroadcastResource_testShare)),
             "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
             "variants": lambda n : setattr(self, 'variants', n.get_collection_of_object_values(WhatsAppBroadcastVariant)),
+            "winnerMetric": lambda n : setattr(self, 'winner_metric', n.get_enum_value(WinnerMetric)),
+            "winnerVariantId": lambda n : setattr(self, 'winner_variant_id', n.get_object_value(EntityId)),
+            "winnerVerdict": lambda n : setattr(self, 'winner_verdict', n.get_enum_value(WinnerVerdict)),
         }
         return fields
     
@@ -127,9 +157,15 @@ class WhatsAppBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("segmentVersion", self.segment_version)
         writer.write_enum_value("sendState", self.send_state)
         writer.write_object_value("sentAt", self.sent_at)
+        writer.write_object_value("testDuration", self.test_duration)
+        writer.write_object_value("testEndsAt", self.test_ends_at)
+        writer.write_object_value("testShare", self.test_share)
         writer.write_object_value("topicId", self.topic_id)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_collection_of_object_values("variants", self.variants)
+        writer.write_enum_value("winnerMetric", self.winner_metric)
+        writer.write_object_value("winnerVariantId", self.winner_variant_id)
+        writer.write_enum_value("winnerVerdict", self.winner_verdict)
         writer.write_additional_data_value(self.additional_data)
     
 
