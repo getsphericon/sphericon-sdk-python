@@ -28,7 +28,7 @@ class SyncRun(AdditionalDataHolder, BackedModel, Parsable):
     finished_at: Optional[datetime.datetime] = None
     # An id: a decimal string
     id: Optional[str] = None
-    # What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
+    # What runs: a Member's import, the schedule's reconciliation, a load of a Warehouse feed, or a read of ad spend.
     kind: Optional[SyncRunKind] = None
     # The last record the run could not take. The run skipped it and went on.
     last_skipped: Optional[SyncRunSkippedRecord] = None

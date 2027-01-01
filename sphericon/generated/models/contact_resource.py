@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from .contact_resource_birthday import ContactResource_birthday
     from .contact_resource_phone import ContactResource_phone
     from .contact_resource_subject_id import ContactResource_subjectId
+    from .contact_source import ContactSource
     from .country_code import CountryCode
     from .email_address import EmailAddress
     from .image_url import ImageUrl
@@ -47,10 +48,14 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
     email_verified: Optional[bool] = None
     # First name
     first_name: Optional[ContactName] = None
+    # What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Nullwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`
+    first_source: Optional[ContactSource] = None
     # Unique identifier
     id: Optional[str] = None
     # Last name
     last_name: Optional[ContactName] = None
+    # What brought the contact last: its latest visit or ad lead that was not direct, and a direct one onlywhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`
+    last_source: Optional[ContactSource] = None
     # BCP 47 language tag of the language the contact reads in
     locale: Optional[LocaleTag] = None
     # Phone number in E.164 (`+14155550100`) — an alias key. May be null.
@@ -85,6 +90,7 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
         from .contact_resource_birthday import ContactResource_birthday
         from .contact_resource_phone import ContactResource_phone
         from .contact_resource_subject_id import ContactResource_subjectId
+        from .contact_source import ContactSource
         from .country_code import CountryCode
         from .email_address import EmailAddress
         from .image_url import ImageUrl
@@ -97,6 +103,7 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
         from .contact_resource_birthday import ContactResource_birthday
         from .contact_resource_phone import ContactResource_phone
         from .contact_resource_subject_id import ContactResource_subjectId
+        from .contact_source import ContactSource
         from .country_code import CountryCode
         from .email_address import EmailAddress
         from .image_url import ImageUrl
@@ -114,8 +121,10 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
             "email": lambda n : setattr(self, 'email', n.get_object_value(EmailAddress)),
             "emailVerified": lambda n : setattr(self, 'email_verified', n.get_bool_value()),
             "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(ContactName)),
+            "firstSource": lambda n : setattr(self, 'first_source', n.get_object_value(ContactSource)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(ContactName)),
+            "lastSource": lambda n : setattr(self, 'last_source', n.get_object_value(ContactSource)),
             "locale": lambda n : setattr(self, 'locale', n.get_object_value(LocaleTag)),
             "phone": lambda n : setattr(self, 'phone', n.get_object_value(ContactResource_phone)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
@@ -142,8 +151,10 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("email", self.email)
         writer.write_bool_value("emailVerified", self.email_verified)
         writer.write_object_value("firstName", self.first_name)
+        writer.write_object_value("firstSource", self.first_source)
         writer.write_str_value("id", self.id)
         writer.write_object_value("lastName", self.last_name)
+        writer.write_object_value("lastSource", self.last_source)
         writer.write_object_value("locale", self.locale)
         writer.write_object_value("phone", self.phone)
         writer.write_int_value("revision", self.revision)

@@ -26,6 +26,8 @@ class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
     authors: Optional[list[Author]] = None
     # Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient
     hosts: Optional[list[ReviewHost]] = None
+    # How many contacts of the segment are left out of `recipients` for one reason alone: their email address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an opt-out, is not in it. Absent when nobody is, and on a channel other than email
+    left_out_unverified: Optional[int] = None
     # The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted
     recipients: Optional[int] = None
     # Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready
@@ -74,6 +76,7 @@ class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "authors": lambda n : setattr(self, 'authors', n.get_collection_of_object_values(Author)),
             "hosts": lambda n : setattr(self, 'hosts', n.get_collection_of_object_values(ReviewHost)),
+            "leftOutUnverified": lambda n : setattr(self, 'left_out_unverified', n.get_int_value()),
             "recipients": lambda n : setattr(self, 'recipients', n.get_int_value()),
             "refusals": lambda n : setattr(self, 'refusals', n.get_collection_of_object_values(ReviewRefusal)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
@@ -95,6 +98,7 @@ class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_collection_of_object_values("authors", self.authors)
         writer.write_collection_of_object_values("hosts", self.hosts)
+        writer.write_int_value("leftOutUnverified", self.left_out_unverified)
         writer.write_int_value("recipients", self.recipients)
         writer.write_collection_of_object_values("refusals", self.refusals)
         writer.write_int_value("revision", self.revision)

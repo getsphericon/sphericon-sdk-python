@@ -33,7 +33,7 @@ class BatchRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: UpsertAdSpendInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[UpsertAdSpendResult]:
         """
-        Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you sendagain replaces the one before, so send the last days again whenever the platform corrects them. Aday the platform no longer reports is sent as a row that spent `0`.A row that is refused does not stop the others. Two rows of one request for the same account,campaign and day are both refused: add up what they spent first.
+        Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you sendagain replaces the one before, so send the last days again whenever the platform corrects them. Aday the platform no longer reports is sent as a row that spent `0`. A Connection that reads the samecampaigns and days deletes your rows when a member chose so, and else both are added up.A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses thewhole request. A row refused for another reason does not stop the others. Two rows of one request for the same account,campaign and day are both refused: add up what they spent first.
         param body: Request body for keeping ad spend in batch
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[UpsertAdSpendResult]
@@ -57,7 +57,7 @@ class BatchRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: UpsertAdSpendInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you sendagain replaces the one before, so send the last days again whenever the platform corrects them. Aday the platform no longer reports is sent as a row that spent `0`.A row that is refused does not stop the others. Two rows of one request for the same account,campaign and day are both refused: add up what they spent first.
+        Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you sendagain replaces the one before, so send the last days again whenever the platform corrects them. Aday the platform no longer reports is sent as a row that spent `0`. A Connection that reads the samecampaigns and days deletes your rows when a member chose so, and else both are added up.A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses thewhole request. A row refused for another reason does not stop the others. Two rows of one request for the same account,campaign and day are both refused: add up what they spent first.
         param body: Request body for keeping ad spend in batch
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

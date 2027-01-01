@@ -15,13 +15,15 @@ if TYPE_CHECKING:
     from .engagement_tracking_leaf import EngagementTrackingLeaf
     from .event_leaf import EventLeaf
     from .order_leaf import OrderLeaf
+    from .source_detail_leaf import SourceDetailLeaf
+    from .source_leaf import SourceLeaf
     from .step_message_leaf import StepMessageLeaf
     from .tag_leaf import TagLeaf
 
 @dataclass
 class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, BranchCondition, BranchPropertyLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, OrderLeaf, StepMessageLeaf, TagLeaf
+    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, BranchCondition, BranchPropertyLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, OrderLeaf, SourceDetailLeaf, SourceLeaf, StepMessageLeaf, TagLeaf
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -44,6 +46,10 @@ class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     event_leaf: Optional[EventLeaf] = None
     # Composed type representation for type OrderLeaf
     order_leaf: Optional[OrderLeaf] = None
+    # Composed type representation for type SourceDetailLeaf
+    source_detail_leaf: Optional[SourceDetailLeaf] = None
+    # Composed type representation for type SourceLeaf
+    source_leaf: Optional[SourceLeaf] = None
     # Composed type representation for type StepMessageLeaf
     step_message_leaf: Optional[StepMessageLeaf] = None
     # Composed type representation for type TagLeaf
@@ -100,6 +106,14 @@ class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             from .order_leaf import OrderLeaf
 
             result.order_leaf = OrderLeaf()
+        elif mapping_value and mapping_value.casefold() == "sourceDetail".casefold():
+            from .source_detail_leaf import SourceDetailLeaf
+
+            result.source_detail_leaf = SourceDetailLeaf()
+        elif mapping_value and mapping_value.casefold() == "source".casefold():
+            from .source_leaf import SourceLeaf
+
+            result.source_leaf = SourceLeaf()
         elif mapping_value and mapping_value.casefold() == "stepMessage".casefold():
             from .step_message_leaf import StepMessageLeaf
 
@@ -124,6 +138,8 @@ class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
         from .engagement_tracking_leaf import EngagementTrackingLeaf
         from .event_leaf import EventLeaf
         from .order_leaf import OrderLeaf
+        from .source_detail_leaf import SourceDetailLeaf
+        from .source_leaf import SourceLeaf
         from .step_message_leaf import StepMessageLeaf
         from .tag_leaf import TagLeaf
 
@@ -145,6 +161,10 @@ class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             return self.event_leaf.get_field_deserializers()
         if self.order_leaf:
             return self.order_leaf.get_field_deserializers()
+        if self.source_detail_leaf:
+            return self.source_detail_leaf.get_field_deserializers()
+        if self.source_leaf:
+            return self.source_leaf.get_field_deserializers()
         if self.step_message_leaf:
             return self.step_message_leaf.get_field_deserializers()
         if self.tag_leaf:
@@ -177,6 +197,10 @@ class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.event_leaf)
         elif self.order_leaf is not None:
             writer.write_object_value(None, self.order_leaf)
+        elif self.source_detail_leaf is not None:
+            writer.write_object_value(None, self.source_detail_leaf)
+        elif self.source_leaf is not None:
+            writer.write_object_value(None, self.source_leaf)
         elif self.step_message_leaf is not None:
             writer.write_object_value(None, self.step_message_leaf)
         elif self.tag_leaf is not None:

@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from .contact_export_unsubscribe import ContactExportUnsubscribe
     from .contact_export_visitor import ContactExportVisitor
     from .contact_export_whatsapp_user_id import ContactExportWhatsappUserId
+    from .contact_source import ContactSource
 
 @dataclass
 class ContactExportDocument(AdditionalDataHolder, BackedModel, Parsable):
@@ -35,6 +36,10 @@ class ContactExportDocument(AdditionalDataHolder, BackedModel, Parsable):
     contact: Optional[ContactExportContact] = None
     # All events of the contact and its visitors
     events: Optional[list[ContactExportEvent]] = None
+    # What brought the person first; `null` when it is unknown
+    first_source: Optional[ContactSource] = None
+    # What brought the person last, a direct visit only when there is nothing else; `null` when it is unknown
+    last_source: Optional[ContactSource] = None
     # Delivery metadata of messages sent to the contact's addresses
     outbound_messages: Optional[list[ContactExportOutboundMessage]] = None
     # Suppressions for the contact's addresses
@@ -74,6 +79,7 @@ class ContactExportDocument(AdditionalDataHolder, BackedModel, Parsable):
         from .contact_export_unsubscribe import ContactExportUnsubscribe
         from .contact_export_visitor import ContactExportVisitor
         from .contact_export_whatsapp_user_id import ContactExportWhatsappUserId
+        from .contact_source import ContactSource
 
         from .contact_export_broadcast_recipient import ContactExportBroadcastRecipient
         from .contact_export_confirmation import ContactExportConfirmation
@@ -85,12 +91,15 @@ class ContactExportDocument(AdditionalDataHolder, BackedModel, Parsable):
         from .contact_export_unsubscribe import ContactExportUnsubscribe
         from .contact_export_visitor import ContactExportVisitor
         from .contact_export_whatsapp_user_id import ContactExportWhatsappUserId
+        from .contact_source import ContactSource
 
         fields: dict[str, Callable[[Any], None]] = {
             "broadcastRecipients": lambda n : setattr(self, 'broadcast_recipients', n.get_collection_of_object_values(ContactExportBroadcastRecipient)),
             "confirmations": lambda n : setattr(self, 'confirmations', n.get_collection_of_object_values(ContactExportConfirmation)),
             "contact": lambda n : setattr(self, 'contact', n.get_object_value(ContactExportContact)),
             "events": lambda n : setattr(self, 'events', n.get_collection_of_object_values(ContactExportEvent)),
+            "firstSource": lambda n : setattr(self, 'first_source', n.get_object_value(ContactSource)),
+            "lastSource": lambda n : setattr(self, 'last_source', n.get_object_value(ContactSource)),
             "outboundMessages": lambda n : setattr(self, 'outbound_messages', n.get_collection_of_object_values(ContactExportOutboundMessage)),
             "suppressions": lambda n : setattr(self, 'suppressions', n.get_collection_of_object_values(ContactExportSuppression)),
             "tags": lambda n : setattr(self, 'tags', n.get_collection_of_object_values(ContactExportTag)),
@@ -112,6 +121,8 @@ class ContactExportDocument(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_collection_of_object_values("confirmations", self.confirmations)
         writer.write_object_value("contact", self.contact)
         writer.write_collection_of_object_values("events", self.events)
+        writer.write_object_value("firstSource", self.first_source)
+        writer.write_object_value("lastSource", self.last_source)
         writer.write_collection_of_object_values("outboundMessages", self.outbound_messages)
         writer.write_collection_of_object_values("suppressions", self.suppressions)
         writer.write_collection_of_object_values("tags", self.tags)

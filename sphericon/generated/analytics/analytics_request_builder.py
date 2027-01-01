@@ -6,6 +6,8 @@ from kiota_abstractions.request_adapter import RequestAdapter
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .ad_links.ad_links_request_builder import AdLinksRequestBuilder
+    from .campaigns.campaigns_request_builder import CampaignsRequestBuilder
     from .overview.overview_request_builder import OverviewRequestBuilder
 
 class AnalyticsRequestBuilder(BaseRequestBuilder):
@@ -20,6 +22,24 @@ class AnalyticsRequestBuilder(BaseRequestBuilder):
         Returns: None
         """
         super().__init__(request_adapter, "{+baseurl}/analytics", path_parameters)
+    
+    @property
+    def ad_links(self) -> AdLinksRequestBuilder:
+        """
+        The adLinks property
+        """
+        from .ad_links.ad_links_request_builder import AdLinksRequestBuilder
+
+        return AdLinksRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def campaigns(self) -> CampaignsRequestBuilder:
+        """
+        The campaigns property
+        """
+        from .campaigns.campaigns_request_builder import CampaignsRequestBuilder
+
+        return CampaignsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def overview(self) -> OverviewRequestBuilder:

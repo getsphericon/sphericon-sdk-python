@@ -31,7 +31,7 @@ class WithAdSpendItemRequestBuilder(BaseRequestBuilder):
     
     async def delete(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
         """
-        Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changesthe entry in the console
+        Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changesthe entry in the app
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: None
         """
@@ -50,7 +50,7 @@ class WithAdSpendItemRequestBuilder(BaseRequestBuilder):
     
     def to_delete_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changesthe entry in the console
+        Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changesthe entry in the app
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

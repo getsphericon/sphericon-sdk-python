@@ -15,13 +15,15 @@ if TYPE_CHECKING:
     from .engagement_tracking_leaf_input import EngagementTrackingLeafInput
     from .event_leaf_input import EventLeafInput
     from .order_leaf_input import OrderLeafInput
+    from .source_detail_leaf_input import SourceDetailLeafInput
+    from .source_leaf_input import SourceLeafInput
     from .step_message_leaf_input import StepMessageLeafInput
     from .tag_leaf_input import TagLeafInput
 
 @dataclass
 class BranchConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AttributeLeafInput, BirthdayLeafInput, BranchConditionInput, BranchPropertyLeafInput, ChannelStateLeafInput, CustomFieldLeafInput, EngagementTrackingLeafInput, EventLeafInput, OrderLeafInput, StepMessageLeafInput, TagLeafInput
+    Composed type wrapper for classes AttributeLeafInput, BirthdayLeafInput, BranchConditionInput, BranchPropertyLeafInput, ChannelStateLeafInput, CustomFieldLeafInput, EngagementTrackingLeafInput, EventLeafInput, OrderLeafInput, SourceDetailLeafInput, SourceLeafInput, StepMessageLeafInput, TagLeafInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -44,6 +46,10 @@ class BranchConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
     event_leaf_input: Optional[EventLeafInput] = None
     # Composed type representation for type OrderLeafInput
     order_leaf_input: Optional[OrderLeafInput] = None
+    # Composed type representation for type SourceDetailLeafInput
+    source_detail_leaf_input: Optional[SourceDetailLeafInput] = None
+    # Composed type representation for type SourceLeafInput
+    source_leaf_input: Optional[SourceLeafInput] = None
     # Composed type representation for type StepMessageLeafInput
     step_message_leaf_input: Optional[StepMessageLeafInput] = None
     # Composed type representation for type TagLeafInput
@@ -100,6 +106,14 @@ class BranchConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .order_leaf_input import OrderLeafInput
 
             result.order_leaf_input = OrderLeafInput()
+        elif mapping_value and mapping_value.casefold() == "sourceDetail".casefold():
+            from .source_detail_leaf_input import SourceDetailLeafInput
+
+            result.source_detail_leaf_input = SourceDetailLeafInput()
+        elif mapping_value and mapping_value.casefold() == "source".casefold():
+            from .source_leaf_input import SourceLeafInput
+
+            result.source_leaf_input = SourceLeafInput()
         elif mapping_value and mapping_value.casefold() == "stepMessage".casefold():
             from .step_message_leaf_input import StepMessageLeafInput
 
@@ -124,6 +138,8 @@ class BranchConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
         from .engagement_tracking_leaf_input import EngagementTrackingLeafInput
         from .event_leaf_input import EventLeafInput
         from .order_leaf_input import OrderLeafInput
+        from .source_detail_leaf_input import SourceDetailLeafInput
+        from .source_leaf_input import SourceLeafInput
         from .step_message_leaf_input import StepMessageLeafInput
         from .tag_leaf_input import TagLeafInput
 
@@ -145,6 +161,10 @@ class BranchConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
             return self.event_leaf_input.get_field_deserializers()
         if self.order_leaf_input:
             return self.order_leaf_input.get_field_deserializers()
+        if self.source_detail_leaf_input:
+            return self.source_detail_leaf_input.get_field_deserializers()
+        if self.source_leaf_input:
+            return self.source_leaf_input.get_field_deserializers()
         if self.step_message_leaf_input:
             return self.step_message_leaf_input.get_field_deserializers()
         if self.tag_leaf_input:
@@ -177,6 +197,10 @@ class BranchConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.event_leaf_input)
         elif self.order_leaf_input is not None:
             writer.write_object_value(None, self.order_leaf_input)
+        elif self.source_detail_leaf_input is not None:
+            writer.write_object_value(None, self.source_detail_leaf_input)
+        elif self.source_leaf_input is not None:
+            writer.write_object_value(None, self.source_leaf_input)
         elif self.step_message_leaf_input is not None:
             writer.write_object_value(None, self.step_message_leaf_input)
         elif self.tag_leaf_input is not None:

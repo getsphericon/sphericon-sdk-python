@@ -6,6 +6,7 @@ class MessageOutcomeReason(str, Enum):
     Unsubscribed_source = "unsubscribed_source",
     Control_group = "control_group",
     No_confirmation = "no_confirmation",
+    Address_not_verified = "address_not_verified",
     No_destination = "no_destination",
     Contact_erased = "contact_erased",
     No_local_time = "no_local_time",

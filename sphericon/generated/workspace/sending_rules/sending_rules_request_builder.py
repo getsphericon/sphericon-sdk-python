@@ -32,7 +32,7 @@ class SendingRulesRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SendingRules]:
         """
-        Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message thatwaits or is skipped: a Frequency cap limits the marketing messages one Destination receives perperiod, and a Sending window the hours a marketing text goes out in the recipient's local time.Read-only: only a person changes them, in the console's Workspace settings.
+        Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message thatwaits or is skipped: a Frequency cap limits the marketing messages one Destination receives perperiod, and a Sending window the hours a marketing text goes out in the recipient's local time.Read-only: only a person changes them, in the app's Workspace settings.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[SendingRules]
         """
@@ -53,7 +53,7 @@ class SendingRulesRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message thatwaits or is skipped: a Frequency cap limits the marketing messages one Destination receives perperiod, and a Sending window the hours a marketing text goes out in the recipient's local time.Read-only: only a person changes them, in the console's Workspace settings.
+        Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message thatwaits or is skipped: a Frequency cap limits the marketing messages one Destination receives perperiod, and a Sending window the hours a marketing text goes out in the recipient's local time.Read-only: only a person changes them, in the app's Workspace settings.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

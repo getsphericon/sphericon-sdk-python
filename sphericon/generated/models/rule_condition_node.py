@@ -15,12 +15,14 @@ if TYPE_CHECKING:
     from .order_leaf import OrderLeaf
     from .rule_condition import RuleCondition
     from .rule_property_leaf import RulePropertyLeaf
+    from .source_detail_leaf import SourceDetailLeaf
+    from .source_leaf import SourceLeaf
     from .tag_leaf import TagLeaf
 
 @dataclass
 class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, OrderLeaf, RuleCondition, RulePropertyLeaf, TagLeaf
+    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, OrderLeaf, RuleCondition, RulePropertyLeaf, SourceDetailLeaf, SourceLeaf, TagLeaf
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -43,6 +45,10 @@ class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     rule_condition: Optional[RuleCondition] = None
     # Composed type representation for type RulePropertyLeaf
     rule_property_leaf: Optional[RulePropertyLeaf] = None
+    # Composed type representation for type SourceDetailLeaf
+    source_detail_leaf: Optional[SourceDetailLeaf] = None
+    # Composed type representation for type SourceLeaf
+    source_leaf: Optional[SourceLeaf] = None
     # Composed type representation for type TagLeaf
     tag_leaf: Optional[TagLeaf] = None
     
@@ -97,6 +103,14 @@ class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             from .rule_property_leaf import RulePropertyLeaf
 
             result.rule_property_leaf = RulePropertyLeaf()
+        elif mapping_value and mapping_value.casefold() == "sourceDetail".casefold():
+            from .source_detail_leaf import SourceDetailLeaf
+
+            result.source_detail_leaf = SourceDetailLeaf()
+        elif mapping_value and mapping_value.casefold() == "source".casefold():
+            from .source_leaf import SourceLeaf
+
+            result.source_leaf = SourceLeaf()
         elif mapping_value and mapping_value.casefold() == "tag".casefold():
             from .tag_leaf import TagLeaf
 
@@ -117,6 +131,8 @@ class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
         from .order_leaf import OrderLeaf
         from .rule_condition import RuleCondition
         from .rule_property_leaf import RulePropertyLeaf
+        from .source_detail_leaf import SourceDetailLeaf
+        from .source_leaf import SourceLeaf
         from .tag_leaf import TagLeaf
 
         if self.attribute_leaf:
@@ -137,6 +153,10 @@ class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             return self.rule_condition.get_field_deserializers()
         if self.rule_property_leaf:
             return self.rule_property_leaf.get_field_deserializers()
+        if self.source_detail_leaf:
+            return self.source_detail_leaf.get_field_deserializers()
+        if self.source_leaf:
+            return self.source_leaf.get_field_deserializers()
         if self.tag_leaf:
             return self.tag_leaf.get_field_deserializers()
         return {}
@@ -167,6 +187,10 @@ class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.rule_condition)
         elif self.rule_property_leaf is not None:
             writer.write_object_value(None, self.rule_property_leaf)
+        elif self.source_detail_leaf is not None:
+            writer.write_object_value(None, self.source_detail_leaf)
+        elif self.source_leaf is not None:
+            writer.write_object_value(None, self.source_leaf)
         elif self.tag_leaf is not None:
             writer.write_object_value(None, self.tag_leaf)
     

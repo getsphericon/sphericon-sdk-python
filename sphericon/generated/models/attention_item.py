@@ -48,7 +48,7 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
     kind: Optional[AttentionKind] = None
     # The Mailbox provider that rejects the Sending domain's mail, set on a `mailboxProviderRejectsSendingDomain` item only.
     mailbox_provider: Optional[MailboxProvider] = None
-    # The affected object, null when the console's item has no individual object.
+    # The affected object, null when the app's item has no individual object.
     object: Optional[AttentionObject] = None
     # The Connection and what its Provider limit lets out, set on a `scheduledBroadcastOverProviderLimit` item only.
     provider_limit: Optional[AttentionProviderLimit] = None

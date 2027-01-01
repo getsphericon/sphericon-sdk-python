@@ -15,12 +15,14 @@ if TYPE_CHECKING:
     from .order_leaf_input import OrderLeafInput
     from .rule_condition_input import RuleConditionInput
     from .rule_property_leaf_input import RulePropertyLeafInput
+    from .source_detail_leaf_input import SourceDetailLeafInput
+    from .source_leaf_input import SourceLeafInput
     from .tag_leaf_input import TagLeafInput
 
 @dataclass
 class RuleConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AttributeLeafInput, BirthdayLeafInput, ChannelStateLeafInput, CustomFieldLeafInput, EngagementTrackingLeafInput, EventLeafInput, OrderLeafInput, RuleConditionInput, RulePropertyLeafInput, TagLeafInput
+    Composed type wrapper for classes AttributeLeafInput, BirthdayLeafInput, ChannelStateLeafInput, CustomFieldLeafInput, EngagementTrackingLeafInput, EventLeafInput, OrderLeafInput, RuleConditionInput, RulePropertyLeafInput, SourceDetailLeafInput, SourceLeafInput, TagLeafInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -43,6 +45,10 @@ class RuleConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
     rule_condition_input: Optional[RuleConditionInput] = None
     # Composed type representation for type RulePropertyLeafInput
     rule_property_leaf_input: Optional[RulePropertyLeafInput] = None
+    # Composed type representation for type SourceDetailLeafInput
+    source_detail_leaf_input: Optional[SourceDetailLeafInput] = None
+    # Composed type representation for type SourceLeafInput
+    source_leaf_input: Optional[SourceLeafInput] = None
     # Composed type representation for type TagLeafInput
     tag_leaf_input: Optional[TagLeafInput] = None
     
@@ -97,6 +103,14 @@ class RuleConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .rule_property_leaf_input import RulePropertyLeafInput
 
             result.rule_property_leaf_input = RulePropertyLeafInput()
+        elif mapping_value and mapping_value.casefold() == "sourceDetail".casefold():
+            from .source_detail_leaf_input import SourceDetailLeafInput
+
+            result.source_detail_leaf_input = SourceDetailLeafInput()
+        elif mapping_value and mapping_value.casefold() == "source".casefold():
+            from .source_leaf_input import SourceLeafInput
+
+            result.source_leaf_input = SourceLeafInput()
         elif mapping_value and mapping_value.casefold() == "tag".casefold():
             from .tag_leaf_input import TagLeafInput
 
@@ -117,6 +131,8 @@ class RuleConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
         from .order_leaf_input import OrderLeafInput
         from .rule_condition_input import RuleConditionInput
         from .rule_property_leaf_input import RulePropertyLeafInput
+        from .source_detail_leaf_input import SourceDetailLeafInput
+        from .source_leaf_input import SourceLeafInput
         from .tag_leaf_input import TagLeafInput
 
         if self.attribute_leaf_input:
@@ -137,6 +153,10 @@ class RuleConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
             return self.rule_condition_input.get_field_deserializers()
         if self.rule_property_leaf_input:
             return self.rule_property_leaf_input.get_field_deserializers()
+        if self.source_detail_leaf_input:
+            return self.source_detail_leaf_input.get_field_deserializers()
+        if self.source_leaf_input:
+            return self.source_leaf_input.get_field_deserializers()
         if self.tag_leaf_input:
             return self.tag_leaf_input.get_field_deserializers()
         return {}
@@ -167,6 +187,10 @@ class RuleConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.rule_condition_input)
         elif self.rule_property_leaf_input is not None:
             writer.write_object_value(None, self.rule_property_leaf_input)
+        elif self.source_detail_leaf_input is not None:
+            writer.write_object_value(None, self.source_detail_leaf_input)
+        elif self.source_leaf_input is not None:
+            writer.write_object_value(None, self.source_leaf_input)
         elif self.tag_leaf_input is not None:
             writer.write_object_value(None, self.tag_leaf_input)
     

@@ -6,4 +6,5 @@ class SyncRunSkipReason(str, Enum):
     Data_invalid = "data_invalid",
     Record_unreadable = "record_unreadable",
     Record_unsupported = "record_unsupported",
+    Order_conflict = "order_conflict",
 

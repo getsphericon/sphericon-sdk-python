@@ -51,6 +51,8 @@ class ContactExportContact(AdditionalDataHolder, BackedModel, Parsable):
     email: Optional[ContactExportContact_email] = None
     # When the email address was verified; null while it is not
     email_verified_at: Optional[Timestamp] = None
+    # Whether the person confirmed it through a link of a Captured message: it then counts only for sends that a Test inbox captures
+    email_verified_captured: Optional[bool] = None
     # How the email address was verified; null while it is not
     email_verified_via: Optional[EmailVerifiedVia] = None
     # Given name
@@ -128,6 +130,7 @@ class ContactExportContact(AdditionalDataHolder, BackedModel, Parsable):
             "customFields": lambda n : setattr(self, 'custom_fields', n.get_object_value(JsonObject)),
             "email": lambda n : setattr(self, 'email', n.get_object_value(ContactExportContact_email)),
             "emailVerifiedAt": lambda n : setattr(self, 'email_verified_at', n.get_object_value(Timestamp)),
+            "emailVerifiedCaptured": lambda n : setattr(self, 'email_verified_captured', n.get_bool_value()),
             "emailVerifiedVia": lambda n : setattr(self, 'email_verified_via', n.get_enum_value(EmailVerifiedVia)),
             "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(ContactExportContact_firstName)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
@@ -157,6 +160,7 @@ class ContactExportContact(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("customFields", self.custom_fields)
         writer.write_object_value("email", self.email)
         writer.write_object_value("emailVerifiedAt", self.email_verified_at)
+        writer.write_bool_value("emailVerifiedCaptured", self.email_verified_captured)
         writer.write_enum_value("emailVerifiedVia", self.email_verified_via)
         writer.write_object_value("firstName", self.first_name)
         writer.write_str_value("id", self.id)

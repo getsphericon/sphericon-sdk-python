@@ -5,4 +5,5 @@ class WarehouseFeedStartOverReason(str, Enum):
     Database_moved = "database_moved",
     Table_missing = "table_missing",
     By_hand = "by_hand",
+    Columns_gained = "columns_gained",
 

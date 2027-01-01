@@ -18,7 +18,7 @@ class ProviderUnsupported(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # Why the app cannot take a Provider's setup schema; the console words each itself.
+    # Why the app cannot take a Provider's setup schema; its page words each itself.
     problem: Optional[ProviderSchemaProblem] = None
     # The property the problem concerns, absent when it concerns the schema as a whole.
     property_: Optional[str] = None

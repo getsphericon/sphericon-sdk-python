@@ -5,4 +5,5 @@ class EngagementTrackingProvenance(str, Enum):
     Manual = "manual",
     Imported = "imported",
     Onsite_form = "onsite_form",
+    Merge = "merge",
 

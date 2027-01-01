@@ -14,12 +14,14 @@ if TYPE_CHECKING:
     from .event_leaf import EventLeaf
     from .order_leaf import OrderLeaf
     from .segment_condition import SegmentCondition
+    from .source_detail_leaf import SourceDetailLeaf
+    from .source_leaf import SourceLeaf
     from .tag_leaf import TagLeaf
 
 @dataclass
 class SegmentConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, OrderLeaf, SegmentCondition, TagLeaf
+    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, OrderLeaf, SegmentCondition, SourceDetailLeaf, SourceLeaf, TagLeaf
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -40,6 +42,10 @@ class SegmentConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     order_leaf: Optional[OrderLeaf] = None
     # Composed type representation for type SegmentCondition
     segment_condition: Optional[SegmentCondition] = None
+    # Composed type representation for type SourceDetailLeaf
+    source_detail_leaf: Optional[SourceDetailLeaf] = None
+    # Composed type representation for type SourceLeaf
+    source_leaf: Optional[SourceLeaf] = None
     # Composed type representation for type TagLeaf
     tag_leaf: Optional[TagLeaf] = None
     
@@ -90,6 +96,14 @@ class SegmentConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             from .segment_condition import SegmentCondition
 
             result.segment_condition = SegmentCondition()
+        elif mapping_value and mapping_value.casefold() == "sourceDetail".casefold():
+            from .source_detail_leaf import SourceDetailLeaf
+
+            result.source_detail_leaf = SourceDetailLeaf()
+        elif mapping_value and mapping_value.casefold() == "source".casefold():
+            from .source_leaf import SourceLeaf
+
+            result.source_leaf = SourceLeaf()
         elif mapping_value and mapping_value.casefold() == "tag".casefold():
             from .tag_leaf import TagLeaf
 
@@ -109,6 +123,8 @@ class SegmentConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
         from .event_leaf import EventLeaf
         from .order_leaf import OrderLeaf
         from .segment_condition import SegmentCondition
+        from .source_detail_leaf import SourceDetailLeaf
+        from .source_leaf import SourceLeaf
         from .tag_leaf import TagLeaf
 
         if self.attribute_leaf:
@@ -127,6 +143,10 @@ class SegmentConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             return self.order_leaf.get_field_deserializers()
         if self.segment_condition:
             return self.segment_condition.get_field_deserializers()
+        if self.source_detail_leaf:
+            return self.source_detail_leaf.get_field_deserializers()
+        if self.source_leaf:
+            return self.source_leaf.get_field_deserializers()
         if self.tag_leaf:
             return self.tag_leaf.get_field_deserializers()
         return {}
@@ -155,6 +175,10 @@ class SegmentConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.order_leaf)
         elif self.segment_condition is not None:
             writer.write_object_value(None, self.segment_condition)
+        elif self.source_detail_leaf is not None:
+            writer.write_object_value(None, self.source_detail_leaf)
+        elif self.source_leaf is not None:
+            writer.write_object_value(None, self.source_leaf)
         elif self.tag_leaf is not None:
             writer.write_object_value(None, self.tag_leaf)
     

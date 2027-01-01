@@ -53,6 +53,7 @@ class SystemEventAction(str, Enum):
     TelegramEngagement_tracking_granted = "telegram.engagement_tracking_granted",
     TelegramEngagement_tracking_denied = "telegram.engagement_tracking_denied",
     EmailResubscribed = "email.resubscribed",
+    ContactMerged = "contact.merged",
     ContactErased = "contact.erased",
     ContactConsent_superseded = "contact.consent_superseded",
     ContactOpt_outs_carried = "contact.opt_outs_carried",

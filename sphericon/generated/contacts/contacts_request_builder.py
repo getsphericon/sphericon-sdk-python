@@ -16,7 +16,7 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ..models.contact_page import ContactPage
-    from ..models.contact_resource import ContactResource
+    from ..models.created_contact import CreatedContact
     from ..models.create_contact_input import CreateContactInput
     from ..models.problem_details import ProblemDetails
     from .batch.batch_request_builder import BatchRequestBuilder
@@ -71,12 +71,12 @@ class ContactsRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, ContactPage, error_mapping)
     
-    async def post(self,body: CreateContactInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ContactResource]:
+    async def post(self,body: CreateContactInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[CreatedContact]:
         """
         Create a Contact
         param body: Request body for creating a contact
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[ContactResource]
+        Returns: Optional[CreatedContact]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -91,9 +91,9 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.contact_resource import ContactResource
+        from ..models.created_contact import CreatedContact
 
-        return await self.request_adapter.send_async(request_info, ContactResource, error_mapping)
+        return await self.request_adapter.send_async(request_info, CreatedContact, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """

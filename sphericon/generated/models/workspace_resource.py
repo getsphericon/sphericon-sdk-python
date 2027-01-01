@@ -20,22 +20,24 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # Whether a Consent statement (ADR 0268) is still required before marketing email is armed:true while the Instance asks for one, the Workspace does not require confirmed opt-in and noperson has stated, in the console's Workspace settings, that its list agreed to receive itsmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation withan email send step are a 409 consent_statement_required. Read-only: only a person states it.
+    # Whether a Consent statement (ADR 0268) is still required before marketing email is armed:true while the Instance asks for one and no person has stated, in the app's Workspace settings, that its list agreed to receive itsmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation withan email send step are a 409 consent_statement_required. Read-only: only a person states it.
     consent_statement_required: Optional[bool] = None
-    # The Engagement tracking default (ADR 0120): whether a Destination with no Engagement trackingconsent recorded has its opens and clicks tracked. Read-only: only a person changes it, in theconsole's Workspace settings.
+    # The Engagement tracking default (ADR 0120): whether a Destination with no Engagement trackingconsent recorded has its opens and clicks tracked. Read-only: only a person changes it, in theapp's Workspace settings.
     engagement_tracking_default: Optional[EngagementTrackingDecision] = None
+    # The hostnames that are never a source of a contact, each with its subdomains, beside the commonpayment and sign-in pages, the visited site's own domain and `linkIdentityHosts` (ADR 0425).Read-only: only a person changes them, in the app's tracking settings.
+    excluded_referrers: Optional[list[str]] = None
     # The Workspace id: its short opaque public address
     id: Optional[str] = None
-    # Whether the click of a tracked link adds a Link identity token to a destination on one of`linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to therecipient's contact. Read-only: only a person changes it, in the console's tracking settings.
+    # Whether the click of a tracked link adds a Link identity token to a destination on one of`linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to therecipient's contact. Read-only: only a person changes it, in the app's tracking settings.
     link_identity_enabled: Optional[bool] = None
     # The hostnames of the Workspace's own sites a Link identity token may be added to a link of
     link_identity_hosts: Optional[list[str]] = None
     # Display name
     name: Optional[str] = None
-    # The physical postal address printed in the footer of every marketing email (ADR 0156); nullwhile the Workspace has none, and then Schedule of an email Broadcast and Publish of anAutomation with an email send step are a 409 postal_address_required. Read-only: only a personsets it, in the console's Workspace settings.
+    # The physical postal address printed in the footer of every marketing email (ADR 0156); nullwhile the Workspace has none, and then Schedule of an email Broadcast and Publish of anAutomation with an email send step are a 409 postal_address_required. Read-only: only a personsets it, in the app's Workspace settings.
     postal_address: Optional[PostalAddress] = None
-    # Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR0013); off, email is single opt-in by the Workspace's choice. Read-only: only a person turns iton, in the console's Workspace settings, affirming that the current mailable list consented.
-    require_confirmed_opt_in: Optional[bool] = None
+    # Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR0428): an address that is not is skipped with `address_not_verified`. Off, no address is held backfor being unverified. On in a new Workspace. Read-only: only a person changes it, in the app's Workspace settings.
+    require_verified_address: Optional[bool] = None
     # The revision of the Workspace this answer shows (ADR 0119)
     revision: Optional[int] = None
     # The Send cap the platform set on the Workspace, with its sends over the last 24 hours; nullwhen no Send cap applies
@@ -70,12 +72,13 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "consentStatementRequired": lambda n : setattr(self, 'consent_statement_required', n.get_bool_value()),
             "engagementTrackingDefault": lambda n : setattr(self, 'engagement_tracking_default', n.get_enum_value(EngagementTrackingDecision)),
+            "excludedReferrers": lambda n : setattr(self, 'excluded_referrers', n.get_collection_of_primitive_values(str)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "linkIdentityEnabled": lambda n : setattr(self, 'link_identity_enabled', n.get_bool_value()),
             "linkIdentityHosts": lambda n : setattr(self, 'link_identity_hosts', n.get_collection_of_primitive_values(str)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "postalAddress": lambda n : setattr(self, 'postal_address', n.get_object_value(PostalAddress)),
-            "requireConfirmedOptIn": lambda n : setattr(self, 'require_confirmed_opt_in', n.get_bool_value()),
+            "requireVerifiedAddress": lambda n : setattr(self, 'require_verified_address', n.get_bool_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "sendCap": lambda n : setattr(self, 'send_cap', n.get_object_value(SendCap)),
             "timezone": lambda n : setattr(self, 'timezone', n.get_str_value()),
@@ -92,12 +95,13 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_bool_value("consentStatementRequired", self.consent_statement_required)
         writer.write_enum_value("engagementTrackingDefault", self.engagement_tracking_default)
+        writer.write_collection_of_primitive_values("excludedReferrers", self.excluded_referrers)
         writer.write_str_value("id", self.id)
         writer.write_bool_value("linkIdentityEnabled", self.link_identity_enabled)
         writer.write_collection_of_primitive_values("linkIdentityHosts", self.link_identity_hosts)
         writer.write_str_value("name", self.name)
         writer.write_object_value("postalAddress", self.postal_address)
-        writer.write_bool_value("requireConfirmedOptIn", self.require_confirmed_opt_in)
+        writer.write_bool_value("requireVerifiedAddress", self.require_verified_address)
         writer.write_int_value("revision", self.revision)
         writer.write_object_value("sendCap", self.send_cap)
         writer.write_str_value("timezone", self.timezone)

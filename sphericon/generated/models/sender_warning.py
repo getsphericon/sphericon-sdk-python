@@ -18,7 +18,7 @@ class SenderWarning(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
+    # What a check or a sender's setting found wrong, from a closed set the app's page words itself from the code and the title of the property.
     code: Optional[SenderWarningCode] = None
     # The property of the Provider's use schema (or account schema) the warning concerns.
     property_: Optional[str] = None

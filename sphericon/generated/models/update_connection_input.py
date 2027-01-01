@@ -20,6 +20,8 @@ class UpdateConnectionInput(BackedModel, Parsable):
 
     # Write-only account settings. Field names come from the installed Provider manifest.
     authorization: Optional[ConnectionSettings] = None
+    # Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals
+    count_won_deals: Optional[bool] = None
     # Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep
     max_per_day: Optional[MaxPerDay] = None
     # Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep
@@ -53,6 +55,7 @@ class UpdateConnectionInput(BackedModel, Parsable):
 
         fields: dict[str, Callable[[Any], None]] = {
             "authorization": lambda n : setattr(self, 'authorization', n.get_object_value(ConnectionSettings)),
+            "countWonDeals": lambda n : setattr(self, 'count_won_deals', n.get_bool_value()),
             "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(MaxPerDay)),
             "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_object_value(MaxPerSecond)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
@@ -68,6 +71,7 @@ class UpdateConnectionInput(BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_object_value("authorization", self.authorization)
+        writer.write_bool_value("countWonDeals", self.count_won_deals)
         writer.write_object_value("maxPerDay", self.max_per_day)
         writer.write_object_value("maxPerSecond", self.max_per_second)
         writer.write_str_value("name", self.name)

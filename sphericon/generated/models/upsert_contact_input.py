@@ -40,7 +40,7 @@ class UpsertContactInput(BackedModel, Parsable):
     custom_fields: Optional[JsonObject] = None
     # Email address — an alias key
     email: Optional[EmailAddress] = None
-    # The evidence of the email consent the contact's address gave outside sphericon: records an`imported` email confirmation for the address, as `POST /confirmations` does, which a workspacerequiring confirmed opt-in needs to mail it. It lifts no opt-out, and a confirmation alreadystanding that is stronger stays. An item with it and no email fails
+    # The evidence of the email consent the contact's address gave outside sphericon: records an`imported` email confirmation for the address, as `POST /confirmations` does. It verifiesno address: that is `emailVerified`. It lifts no opt-out, and a confirmation alreadystanding that is stronger stays. An item with it and no email fails
     email_consent: Optional[ImportedConsentEvidence] = None
     # Whether your site verified the address as the person's: `true` verifies the item's `email`,refused without one, `false` takes it back. A new address starts unverified. Ignored whenthe contact keeps another address; `false` is refused when the contact has none. No consent isrecorded
     email_verified: Optional[bool] = None

@@ -8,4 +8,5 @@ class WarehouseFeedTableName(str, Enum):
     Order_movements = "order_movements",
     Broadcasts = "broadcasts",
     Automations = "automations",
+    Ad_spend = "ad_spend",
 

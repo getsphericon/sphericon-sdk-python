@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .connection_standing import ConnectionStanding
     from .connection_status import ConnectionStatus
     from .provider_limit_status import ProviderLimitStatus
+    from .timestamp import Timestamp
 
 @dataclass
 class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -52,6 +53,10 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
     standing: Optional[ConnectionStanding] = None
     # The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.
     status: Optional[ConnectionStatus] = None
+    # Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the app
+    subscribers_vouched_since: Optional[Timestamp] = None
+    # Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted
+    won_deals_counted_since: Optional[Timestamp] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ConnectionResource:
@@ -74,12 +79,14 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
         from .connection_standing import ConnectionStanding
         from .connection_status import ConnectionStatus
         from .provider_limit_status import ProviderLimitStatus
+        from .timestamp import Timestamp
 
         from .connection_resource_max_per_day import ConnectionResource_maxPerDay
         from .connection_resource_max_per_second import ConnectionResource_maxPerSecond
         from .connection_standing import ConnectionStanding
         from .connection_status import ConnectionStatus
         from .provider_limit_status import ProviderLimitStatus
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "canChangeAuthorization": lambda n : setattr(self, 'can_change_authorization', n.get_bool_value()),
@@ -97,6 +104,8 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
             "settingsVersion": lambda n : setattr(self, 'settings_version', n.get_int_value()),
             "standing": lambda n : setattr(self, 'standing', n.get_object_value(ConnectionStanding)),
             "status": lambda n : setattr(self, 'status', n.get_enum_value(ConnectionStatus)),
+            "subscribersVouchedSince": lambda n : setattr(self, 'subscribers_vouched_since', n.get_object_value(Timestamp)),
+            "wonDealsCountedSince": lambda n : setattr(self, 'won_deals_counted_since', n.get_object_value(Timestamp)),
         }
         return fields
     
@@ -123,6 +132,8 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("settingsVersion", self.settings_version)
         writer.write_object_value("standing", self.standing)
         writer.write_enum_value("status", self.status)
+        writer.write_object_value("subscribersVouchedSince", self.subscribers_vouched_since)
+        writer.write_object_value("wonDealsCountedSince", self.won_deals_counted_since)
         writer.write_additional_data_value(self.additional_data)
     
 

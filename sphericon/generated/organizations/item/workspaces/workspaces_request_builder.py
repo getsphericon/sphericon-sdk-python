@@ -70,7 +70,7 @@ class WorkspacesRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateOrganizationWorkspaceInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[CreatedOrganizationWorkspace]:
         """
-        Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who isan Organization Owner. It may answer with one API token of the new Workspace. A token's secret isanswered once: when the answer of a request with an `Idempotency-Key` was lost on the server, arepeat answers the Workspace that request made, with a null`apiToken`
+        Create a Workspace in the Organization, by the rules of the app. It needs an Owner, who isan Organization Owner. It may answer with one API token of the new Workspace. A token's secret isanswered once: when the answer of a request with an `Idempotency-Key` was lost on the server, arepeat answers the Workspace that request made, with a null`apiToken`
         param body: A Workspace to create in the Organization
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[CreatedOrganizationWorkspace]
@@ -105,7 +105,7 @@ class WorkspacesRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateOrganizationWorkspaceInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who isan Organization Owner. It may answer with one API token of the new Workspace. A token's secret isanswered once: when the answer of a request with an `Idempotency-Key` was lost on the server, arepeat answers the Workspace that request made, with a null`apiToken`
+        Create a Workspace in the Organization, by the rules of the app. It needs an Owner, who isan Organization Owner. It may answer with one API token of the new Workspace. A token's secret isanswered once: when the answer of a request with an `Idempotency-Key` was lost on the server, arepeat answers the Workspace that request made, with a null`apiToken`
         param body: A Workspace to create in the Organization
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

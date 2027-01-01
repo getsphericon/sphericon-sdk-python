@@ -42,7 +42,7 @@ class AdSpendResource(AdditionalDataHolder, BackedModel, Parsable):
     id: Optional[str] = None
     # How often the ads were shown; null when unknown
     impressions: Optional[AdSpendResource_impressions] = None
-    # Where the row came from. Rows of two origins stand side by side
+    # Where the row came from. Rows of two origins stand side by side, unless a Connection replaces the others
     origin: Optional[AdSpendOrigin] = None
     # What the campaign spent that day
     spend: Optional[str] = None

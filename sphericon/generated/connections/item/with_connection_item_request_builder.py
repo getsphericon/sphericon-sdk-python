@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ...models.connection_resource import ConnectionResource
     from ...models.problem_details import ProblemDetails
     from ...models.update_connection_input import UpdateConnectionInput
+    from .ad_spend_reading.ad_spend_reading_request_builder import AdSpendReadingRequestBuilder
     from .authorization.authorization_request_builder import AuthorizationRequestBuilder
     from .business_event_deliveries.business_event_deliveries_request_builder import BusinessEventDeliveriesRequestBuilder
     from .checks.checks_request_builder import ChecksRequestBuilder
@@ -153,6 +154,15 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
         return WithConnectionItemRequestBuilder(self.request_adapter, raw_url)
+    
+    @property
+    def ad_spend_reading(self) -> AdSpendReadingRequestBuilder:
+        """
+        The adSpendReading property
+        """
+        from .ad_spend_reading.ad_spend_reading_request_builder import AdSpendReadingRequestBuilder
+
+        return AdSpendReadingRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def authorization(self) -> AuthorizationRequestBuilder:
