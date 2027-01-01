@@ -1,4 +1,4 @@
-min_version = "2026.12.19"
+min_version = "2026.12.23"
 
 [tools]
 arbitre = "3.2.0"
