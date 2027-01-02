@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/getsphericon/sphericon-sdk-python/compare/v0.4.0...v0.5.0) (2027-01-02)
+
+
+### Features
+
+* generate from Sphericon v0.34.0 ([4bcb749](https://github.com/getsphericon/sphericon-sdk-python/commit/4bcb749d60999f844d954d8893701d0d60bfaa08))
+* generate from Sphericon v0.35.0 ([9530218](https://github.com/getsphericon/sphericon-sdk-python/commit/9530218eca8e187af2b3dedf20032e61277c45bc))
+
 ## [0.4.0](https://github.com/getsphericon/sphericon-sdk-python/compare/v0.3.0...v0.4.0) (2026-12-31)
 
 
