@@ -17,6 +17,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .ad_spend.ad_spend_request_builder import AdSpendRequestBuilder
+    from .ad_spend_loads.ad_spend_loads_request_builder import AdSpendLoadsRequestBuilder
     from .analytics.analytics_request_builder import AnalyticsRequestBuilder
     from .attention.attention_request_builder import AttentionRequestBuilder
     from .audit_entries.audit_entries_request_builder import AuditEntriesRequestBuilder
@@ -103,6 +104,15 @@ class ApiClient(BaseRequestBuilder):
         from .ad_spend.ad_spend_request_builder import AdSpendRequestBuilder
 
         return AdSpendRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def ad_spend_loads(self) -> AdSpendLoadsRequestBuilder:
+        """
+        The adSpendLoads property
+        """
+        from .ad_spend_loads.ad_spend_loads_request_builder import AdSpendLoadsRequestBuilder
+
+        return AdSpendLoadsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def analytics(self) -> AnalyticsRequestBuilder:

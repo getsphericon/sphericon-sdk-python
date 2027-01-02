@@ -160,6 +160,7 @@ class AuditAction(str, Enum):
     Webhook_endpointUpdate = "webhook_endpoint.update",
     Webhook_endpointDelete = "webhook_endpoint.delete",
     Ad_spendImport = "ad_spend.import",
+    Ad_spendUndo_import = "ad_spend.undo_import",
     Ad_spendDelete = "ad_spend.delete",
     Ad_spend_entryCreate = "ad_spend_entry.create",
     Ad_spend_entryUpdate = "ad_spend_entry.update",
